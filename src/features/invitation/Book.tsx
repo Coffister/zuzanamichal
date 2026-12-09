@@ -1,62 +1,53 @@
-import { useState } from "react";
-import { pages } from "./pages";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { PageFlip } from "page-flip";
 import styles from "./Book.module.css";
 
-const tabPages = pages.flatMap((p, i) => (p.tab ? [{ label: p.tab, index: i }] : []));
+const PAGE_COUNT = 8; // cover + 6 inner pages + back cover
 
-// Flip-book: every page is a sheet turning around its left edge (CSS 3D rotateY).
-// Pages go strictly one after another; tabs only jump back to pages already read.
+// page-flip moves its page nodes around and destroy() deletes them, so React
+// can't own those nodes directly. We create them by hand and render page
+// content into them with portals.
 export default function Book() {
-    const [current, setCurrent] = useState(0);
-    const [furthest, setFurthest] = useState(0);
-    const n = pages.length;
+    const hostRef = useRef<HTMLDivElement>(null);
+    const [pages, setPages] = useState<HTMLElement[]>([]);
 
-    const go = (i: number) => {
-        setCurrent(i);
-        setFurthest((f) => Math.max(f, i));
-    };
+    useEffect(() => {
+        const block = document.createElement("div");
+        hostRef.current!.append(block);
+
+        const els = Array.from({ length: PAGE_COUNT }, (_, i) => {
+            const el = document.createElement("div");
+            el.className = styles.page;
+            if (i === 0 || i === PAGE_COUNT - 1) el.dataset.density = "hard";
+            block.append(el);
+            return el;
+        });
+
+        const book = new PageFlip(block, {
+            width: 400, // base size, 2:3 portrait card; "stretch" scales it to the screen
+            height: 600,
+            size: "stretch",
+            minWidth: 280,
+            maxWidth: 520,
+            minHeight: 420,
+            maxHeight: 780,
+            showCover: true,
+            usePortrait: true,
+            mobileScrollSupport: false,
+            maxShadowOpacity: 0.4,
+            flippingTime: 900,
+        });
+        book.loadFromHTML(els);
+        setPages(els);
+
+        return () => book.destroy();
+    }, []);
 
     return (
         <div className={styles.stage}>
-            <div className={styles.book}>
-                {pages.map((page, i) => (
-                    <div
-                        key={i}
-                        className={styles.sheet}
-                        // Turned sheets sit above (hidden by backface), unturned ones below the current.
-                        style={{ zIndex: i < current ? n + i : n - i }}
-                        data-turned={i < current || undefined}
-                        inert={i !== current}
-                    >
-                        <section className={styles.front} aria-label={page.tab ?? page.title}>
-                            {page.body}
-                            <nav className={styles.pager}>
-                                {i > 0 && <button onClick={() => go(i - 1)}>← Späť</button>}
-                                {i < n - 1 && (
-                                    <button onClick={() => go(i + 1)}>{page.next ?? "Ďalej →"}</button>
-                                )}
-                            </nav>
-                        </section>
-                        <div className={styles.back} aria-hidden />
-                    </div>
-                ))}
-
-                {current > 0 && (
-                    <nav className={styles.tabs} aria-label="Časti pozvánky">
-                        {tabPages.map((t) => (
-                            <button
-                                key={t.index}
-                                className={styles.tab}
-                                aria-current={t.index === current ? "page" : undefined}
-                                disabled={t.index > furthest}
-                                onClick={() => go(t.index)}
-                            >
-                                {t.label}
-                            </button>
-                        ))}
-                    </nav>
-                )}
-            </div>
+            <div ref={hostRef} className={styles.host} />
+            {pages.map((el, i) => createPortal(<span className={styles.number}>{i + 1}</span>, el))}
         </div>
     );
 }

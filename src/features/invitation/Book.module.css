@@ -1,103 +1,27 @@
-/* Wireframe only: no colours, no shadows. Visual design comes later. */
+/* Bare flip-book: blank pages, no colours. */
 .stage {
     min-height: 100dvh;
     display: grid;
     place-items: center;
     padding: var(--spacing-md) var(--spacing-sm);
+    background: #e5e5e5;
+}
+
+.host {
+    width: 100%;
+    max-width: 1040px; /* two pages side by side on desktop */
+}
+
+.page {
     background: #fff;
-    overflow-x: clip; /* turned sheets swing out to the left */
+    border: 1px solid #ccc;
 }
 
-.book {
-    position: relative;
-    width: min(100% - 40px, 440px); /* 40px for the side tabs */
-    height: min(100dvh - 48px, 760px);
-    margin-right: 40px;
-    perspective: 1800px;
-}
-
-.sheet {
+.number {
     position: absolute;
-    inset: 0;
-    transform-origin: left center;
-    transform-style: preserve-3d;
-    transition: transform calc(var(--duration) * 2) ease-in-out;
-}
-
-.sheet[data-turned] {
-    transform: rotateY(-180deg);
-}
-
-.front,
-.back {
-    position: absolute;
-    inset: 0;
-    border: 1px solid #000;
-    background: #fff;
-    backface-visibility: hidden;
-}
-
-.front {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
-    padding: var(--spacing-lg) var(--spacing-md);
-    overflow-y: auto;
-}
-
-.back {
-    transform: rotateY(180deg);
-    border: none; /* turned pages pile up at the left edge; a border would draw a line there */
-}
-
-.pager {
-    margin-top: auto;
-    display: flex;
-    justify-content: space-between;
-    gap: var(--spacing-sm);
-}
-
-.pager button {
-    min-height: 48px;
-    padding: 0 var(--spacing-md);
-    border: 1px solid #000;
-    background: #fff;
-    cursor: pointer;
-}
-
-.pager button:last-child {
-    margin-left: auto;
-}
-
-/* Diary-style cut tabs on the right edge, outside the turning sheets. */
-.tabs {
-    position: absolute;
-    top: var(--spacing-xl);
-    left: 100%;
-    z-index: 100;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.tab {
-    writing-mode: vertical-rl;
-    min-width: 36px;
-    padding: var(--spacing-sm) 8px;
-    border: 1px solid #000;
-    border-left: none;
-    background: #fff;
-    font-size: 14px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    cursor: pointer;
-}
-
-.tab[aria-current="page"] {
-    font-weight: 700;
-}
-
-.tab:disabled {
-    color: #767676;
-    cursor: default;
+    bottom: var(--spacing-sm);
+    width: 100%;
+    text-align: center;
+    font-size: 16px;
+    color: #555;
 }
