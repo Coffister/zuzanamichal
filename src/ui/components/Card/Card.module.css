@@ -1,0 +1,19 @@
+.card {
+    position: relative;
+    padding: var(--spacing-xl) var(--spacing-md);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: 0 1px 2px rgb(59 47 42 / 0.08), 0 12px 32px rgb(59 47 42 / 0.12);
+}
+
+/* Inner frame with scooped corners. corner-shape is Chromium-only for now;
+   Safari/Firefox fall back to a plain rounded frame. */
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: var(--line-thin);
+    border-radius: var(--corner-cut);
+    corner-shape: scoop;
+    pointer-events: none;
+}

@@ -1,0 +1,53 @@
+body {
+    background: var(--color-paper-shade);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+a {
+    color: var(--color-lavender);
+    text-underline-offset: 3px;
+}
+
+/* Native form controls, styled once. 16px+ also stops iOS zoom-on-focus. */
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px var(--spacing-sm);
+    border: var(--line-thin);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--color-ink);
+    font-size: max(16px, var(--font-size-body));
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--color-lavender);
+    outline-offset: 1px;
+}
+
+input:user-invalid,
+textarea:user-invalid {
+    border-color: var(--color-error);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--color-lavender);
+}
+
+::selection {
+    background: var(--color-lavender-soft);
+}

@@ -1,0 +1,62 @@
+/* Placeholder palette sampled by eye from the printed invitation.
+   Replace with exact values from the Canva/Figma source before design sign-off. */
+:root {
+    /* Colors */
+    --color-paper: #FBF7EF;          /* cream invitation paper */
+    --color-paper-shade: #F1EADC;
+    --color-ink: #3B2F2A;            /* body text, ~12:1 on paper */
+    --color-ink-muted: #6B5B52;      /* secondary text, still ≥ 4.5:1 on paper; never lighter */
+    --color-line: #8A6A55;           /* thin brown frame lines */
+    --color-lavender: #7A5C9E;       /* names, numbers */
+    --color-lavender-soft: #E9E1F2;
+    --color-sky: #7FA8CF;            /* "&" and watercolor stains */
+    --color-sky-soft: #E3EEF7;
+    --color-rose: #E8A7B4;           /* confetti petals */
+    --color-error: #A3362A;
+
+    /* Spacing */
+    --spacing-xs: 8px;
+    --spacing-sm: 16px;
+    --spacing-md: 24px;
+    --spacing-lg: 32px;
+    --spacing-xl: 40px;
+    --spacing-2xl: 48px;
+    --spacing-3xl: 64px;
+
+    /* Radius: paper is mostly square, only controls are softened */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-pill: 999px;
+
+    /* Typography (placeholder fonts, see styles/fonts.css) */
+    --font-display: "Cormorant Garamond Variable", Georgia, serif;
+    --font-body: "Lora Variable", Georgia, serif;
+    --font-script: "Great Vibes", cursive;
+
+    --font-size-caption: 16px;       /* spec: nothing readable under 16px */
+    --font-size-body: 18px;
+    --font-size-subtitle: clamp(22px, 2vw, 28px);
+    --font-size-title: clamp(30px, 4vw, 44px);
+    --font-size-number: clamp(36px, 5vw, 56px);
+    --font-size-names: clamp(48px, 9vw, 96px);
+
+    /* Lines */
+    --line-thin: 1px solid var(--color-line);
+    --corner-cut: 14px;              /* radius of the scooped frame corners */
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration: 400ms;
+
+    /* Z index */
+    --z-bokeh: 0;
+    --z-content: 10;
+    --z-overlay: 500;
+    --z-grain: 1100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration: 1ms;
+    }
+}
