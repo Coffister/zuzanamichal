@@ -1,0 +1,11 @@
+.block {
+    padding: var(--spacing-sm);
+    border: 1px dashed #000;
+    background: #f2f2f2;
+    font-size: 16px;
+}
+
+.block ul {
+    margin: var(--spacing-xs) 0 0;
+    padding-left: 1.2em;
+}
