@@ -1,0 +1,133 @@
+.page {
+    min-height: 100dvh;
+    background: url("@/assets/background.webp") center / cover no-repeat;
+    overflow: hidden;
+}
+
+/* ---------- Closed ---------- */
+
+.intro {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg) var(--spacing-md);
+    text-align: center;
+}
+
+.logo {
+    font-family: var(--font-script);
+    font-weight: 400;
+    font-size: clamp(44px, 12vw, 72px);
+    line-height: 1;
+}
+
+.lead {
+    font-family: var(--font-display);
+    font-size: var(--font-size-subtitle);
+}
+
+.cta {
+    all: unset;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 48px;
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: var(--font-size-caption);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.cta:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+}
+
+.cta span {
+    animation: nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes nudge {
+    50% { transform: translateY(6px); }
+}
+
+/* ---------- Panel (one side of the invitation) ---------- */
+
+.panel {
+    --ratio: calc(1140 / 1784); /* proportions of the border SVG */
+    flex: none;
+    position: relative;
+    aspect-ratio: 1140 / 1784;
+    container-type: inline-size;
+    background: #F8F5EF;
+    box-shadow: 0 2px 6px rgb(60 40 30 / 0.12), 0 18px 40px rgb(60 40 30 / 0.18);
+}
+
+/* The thin red frame with scooped corners: the SVG as a 9-slice border-image,
+   so the corners keep their shape at any panel size. */
+.frame {
+    position: absolute;
+    inset: 6cqi;
+    border: 5.5cqi solid transparent;
+    border-image: url("@/assets/invitation-border.svg") 80 / 5.5cqi stretch;
+}
+
+.closed {
+    width: min(62vw, 300px, (100dvh - 320px) * var(--ratio));
+    view-transition-name: invitation;
+}
+
+/* ---------- Open: horizontal strip, camera = scroll position ---------- */
+
+.strip {
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 7vw;
+    padding-inline: 7vw;
+    scrollbar-width: none;
+}
+
+.strip::-webkit-scrollbar {
+    display: none;
+}
+
+.strip .panel {
+    width: min(86vw, 440px, (100dvh - 64px) * var(--ratio));
+    scroll-snap-align: start;
+    scroll-snap-stop: always; /* one panel per swipe */
+}
+
+/* Fold line between neighbouring panels. */
+.strip .panel + .panel {
+    box-shadow: inset 10px 0 12px -10px rgb(60 40 30 / 0.25),
+        0 2px 6px rgb(60 40 30 / 0.12), 0 18px 40px rgb(60 40 30 / 0.18);
+}
+
+.strip .panel:first-child {
+    view-transition-name: invitation;
+}
+
+::view-transition-group(invitation) {
+    animation-duration: 700ms;
+    animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none;
+    }
+    .cta span {
+        animation: none;
+    }
+}
