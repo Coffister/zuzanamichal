@@ -10,7 +10,7 @@ export interface Guest {
 }
 
 export interface Rsvp {
-    attending: boolean | null;
+    // No "attending" yet: the "neprídem" option is on hold until the couple decides.
     message: string;
     signedName: string;
     guests: Guest[]; // guests[0] is the person filling the form
@@ -27,7 +27,6 @@ export const dietLabels: Record<Diet, string> = {
 export const newGuest = (isChild = false): Guest => ({ name: "", isChild, diets: [], dietNote: "" });
 
 export const emptyRsvp = (): Rsvp => ({
-    attending: null,
     message: "",
     signedName: "",
     guests: [newGuest()],

@@ -237,6 +237,23 @@
     height: auto;
 }
 
+/* Page content inside the frame; a long page scrolls vertically within it,
+   like a taller sheet of paper, while sideways swipes still move the camera. */
+.content {
+    position: absolute;
+    inset: calc(var(--w) * 0.08);
+    padding: calc(var(--w) * 0.06) calc(var(--w) * 0.04);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    /* fade top and bottom edges, so text doesn't stop abruptly at the frame */
+    mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 24px), transparent);
+}
+
+.content::-webkit-scrollbar {
+    display: none;
+}
+
 /* Thin red frame with scooped corners: the SVG as a 9-slice border-image,
    so the corners keep their shape at any panel size. */
 .frame {

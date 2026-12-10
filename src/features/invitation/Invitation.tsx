@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import textmark from "@/assets/zm-textmark.svg";
 import mark from "@/assets/zm-mark.svg";
 import finger from "@/assets/finger.webp";
+import { emptyRsvp, type Rsvp } from "@/features/rsvp/types";
+import WeddingPage from "./pages/WeddingPage";
 import styles from "./Invitation.module.css";
 
 const PANELS = 5; // Svadba, Občerstvenie, Pohoda, Deti, Potvrdenie (blank for now)
@@ -19,6 +21,7 @@ export default function Invitation() {
     // Scrolling (the camera) switches on only once unfolding is done; with
     // snapping live, the browser chases the moving panels and scrolls on its own.
     const [ready, setReady] = useState(false);
+    const [rsvp, setRsvp] = useState<Rsvp>(emptyRsvp);
     // Swipe hint: a finger appears after 3 s without any interaction.
     const [hint, setHint] = useState(false);
 
@@ -89,6 +92,15 @@ export default function Invitation() {
         };
     }, [open]);
 
+    // Camera to page `n` (1-based); free swiping still works alongside.
+    const goTo = (n: number) =>
+        mainRef.current
+            ?.querySelector(`[aria-label="Strana ${n}"]`)
+            ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+
+    // Page contents by index (0 = page 1, the inside of the cover).
+    const pages: ReactNode[] = [<WeddingPage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(2)} />];
+
     return (
         <main
             ref={mainRef}
@@ -105,8 +117,8 @@ export default function Invitation() {
             </h1>
 
             <div className={styles.stage} onClick={() => setOpen(true)}>
-                <div className={styles.strip} style={{ "--n": PANELS } as CSSProperties}>
-                    <Panel i={1}>
+                <div className={styles.strip} style={{ "--n": PANELS } as CSSProperties} inert={!open}>
+                    <Panel i={1} pages={pages}>
                         <img className={styles.finger} src={finger} alt="" data-show={hint || undefined} />
                     </Panel>
                 </div>
@@ -125,35 +137,34 @@ export default function Invitation() {
 
 // Accordion page `i` (1 = page 2, the one the cover is hinged to).
 // `children` ride along on page 2, i.e. on the closed card.
-function Panel({ i, children }: { i: number; children?: ReactNode }) {
+function Panel({ i, pages, children }: { i: number; pages: ReactNode[]; children?: ReactNode }) {
     return (
         <div
             className={styles.panel}
             // --s: fold direction, alternating like an accordion (page 3 folds back, page 4 forward, ...)
             style={{ "--i": i, "--s": i % 2 ? -1 : 1 } as CSSProperties}
         >
-            <Faces label={`Strana ${i + 1}`} />
+            <Faces label={`Strana ${i + 1}`} front={pages[i]} />
             {i === 1 && (
                 <div className={`${styles.panel} ${styles.cover}`}>
-                    <Faces label="Strana 1">
-                        <img className={styles.mark} src={mark} alt="" />
-                    </Faces>
+                    <Faces label="Strana 1" front={pages[0]} back={<img className={styles.mark} src={mark} alt="" />} />
                 </div>
             )}
-            {i < PANELS - 1 && <Panel i={i + 1} />}
+            {i < PANELS - 1 && <Panel i={i + 1} pages={pages} />}
             {children}
         </div>
     );
 }
 
-function Faces({ label, children }: { label: string; children?: ReactNode }) {
+function Faces({ label, front, back }: { label: string; front?: ReactNode; back?: ReactNode }) {
     return (
         <>
             <section className={styles.front} aria-label={label}>
                 <div className={styles.frame} />
+                {front && <div className={styles.content}>{front}</div>}
             </section>
             <div className={styles.back} aria-hidden>
-                {children}
+                {back}
             </div>
         </>
     );
