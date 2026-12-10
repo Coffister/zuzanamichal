@@ -30,21 +30,33 @@
 .heading img {
     width: min(62vw, 320px);
     height: auto;
+    transition: width calc(1000ms * var(--t)) var(--ease);
     filter: brightness(0) invert(1); /* white, as in the mockup; drop for the original colours */
 }
 
+[data-open] .heading img {
+    width: min(36vw, 170px); /* smaller once open, the invitation gets the room */
+}
+
 .footer {
+    position: relative; /* above the strip, which reaches under it */
+    max-height: 240px;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--spacing-xs);
     padding: var(--spacing-sm) var(--spacing-md) clamp(16px, 4dvh, 40px);
-    transition: opacity calc(400ms * var(--t));
+    transition: opacity calc(400ms * var(--t)), max-height calc(1000ms * var(--t)) var(--ease),
+        padding calc(1000ms * var(--t)) var(--ease);
 }
 
+/* Collapses while the invitation opens, so the panels grow into the space. */
 [data-open] .footer {
+    max-height: 0;
+    padding-block: 0;
     opacity: 0;
-    visibility: hidden; /* keeps its height, so the panels don't resize mid-animation */
+    visibility: hidden;
 }
 
 /* Placeholder for the torn-paper brush stroke behind the text. */
@@ -111,10 +123,16 @@
 }
 
 .strip {
-    height: 100%;
+    /* Panel width. cq units resolve against .stage, wherever --w is used. */
+    --w: min(86cqw, 480px, (100cqh - 48px) * var(--ratio));
+    --pad: calc((100cqw - var(--w)) / 2); /* centres a panel in the viewport */
+
+    /* Reaches 48px under the heading and footer, so the panels' shadows aren't clipped. */
+    height: calc(100% + 96px);
+    margin-block: -48px;
     display: flex;
     align-items: center;
-    padding-inline: 7vw;
+    padding-left: var(--pad);
     overflow: hidden;
     scrollbar-width: none;
 }
@@ -127,30 +145,29 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: 7vw;
 }
 
 /* ---------- Panels ---------- */
 
 .panel {
-    /* cq units resolve against .stage, so every nested panel gets the same width */
-    --w: min(86cqw, 440px, (100cqh - 16px) * var(--ratio));
     width: var(--w);
     aspect-ratio: 1140 / 1784;
     transform-style: preserve-3d;
-    scroll-snap-align: start;
+    scroll-snap-align: center;
     scroll-snap-stop: always; /* one panel per swipe */
 }
 
-/* Root panel = page 2 (the cover's hinge is its left edge). It keeps one panel
-   width free on its left for the opened cover. Closed: centred and slightly
-   askew; opening: straightens and slides left while everything unfolds. */
+/* Root panel = page 2 (the cover's hinge is its left edge). Its margins keep
+   room for the opened cover on the left and the unfolded pages on the right
+   (nested panels don't count toward scroll width), so every page can be centred.
+   Closed: shifted one panel left so the cover is centred, slightly askew. */
 .strip > .panel {
     position: relative;
     flex: none;
     margin-left: var(--w);
+    margin-right: calc(var(--w) * (var(--n) - 2) + var(--pad));
     perspective: 2400px;
-    transform: translateX(calc((100cqw - var(--w)) / 2 - 7vw - var(--w))) rotate(-3deg);
+    transform: translateX(calc(-1 * var(--w))) rotate(-3deg);
     /* same timing as the cover, so the card stays put while the cover swings open */
     transition: transform calc(1000ms * var(--t)) var(--ease);
 }

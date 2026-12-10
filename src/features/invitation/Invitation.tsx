@@ -57,7 +57,7 @@ export default function Invitation() {
             </h1>
 
             <div className={styles.stage}>
-                <div className={styles.strip}>
+                <div className={styles.strip} style={{ "--n": PANELS } as CSSProperties}>
                     <Panel i={1} />
                 </div>
             </div>
