@@ -63,59 +63,61 @@
     visibility: hidden;
 }
 
-/* Placeholder for the torn-paper brush stroke behind the text. */
+/* Watercolour / dry-brush patch behind the text (src/assets/brush.svg). */
 .lead {
-    padding: var(--spacing-md) var(--spacing-xl);
-    background: radial-gradient(closest-side, var(--paper) 70%, transparent);
+    padding: var(--spacing-xl) var(--spacing-2xl);
+    background: url("@/assets/brush.svg") center / 100% 100% no-repeat;
     font-family: var(--font-display);
     font-size: var(--font-size-subtitle);
     text-align: center;
+    text-wrap: balance;
 }
 
-.cta {
-    all: unset;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    min-height: 48px;
-    padding: var(--spacing-xs) var(--spacing-md);
-    font-size: var(--font-size-caption);
-    letter-spacing: 0.06em;
-    cursor: pointer;
-}
-
-.cta:focus-visible {
-    outline: 1px solid currentColor;
-    outline-offset: 4px;
-}
-
-/* Fingertip sliding right → left: "swipe to the side". */
-.swipe {
-    position: relative;
-    width: 72px;
-    height: 20px;
-}
-
-.swipe::before {
-    content: "";
+.srOnly {
     position: absolute;
-    top: 2px;
-    right: 0;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.9);
-    box-shadow: 0 1px 4px rgb(60 40 30 / 0.35);
-    animation: swipe 1.8s var(--ease) infinite;
-    animation-duration: calc(1.8s / max(var(--t), 0.001));
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
-@keyframes swipe {
-    0% { transform: translateX(0); opacity: 0; }
-    15% { opacity: 1; }
-    70% { transform: translateX(-56px); opacity: 1; }
-    100% { transform: translateX(-56px); opacity: 0; }
+.srOnly:focus-visible {
+    width: auto;
+    height: auto;
+    clip-path: none;
+    padding: var(--spacing-xs) var(--spacing-md);
+    background: var(--paper);
+    border-radius: 999px;
+}
+
+/* Swipe hint: the finger rests its tip on the card and sways sideways.
+   Lives on the closed card (page 2), lifted above the cover. */
+.finger {
+    position: absolute;
+    left: 58%;
+    top: 62%;
+    width: 46%;
+    height: auto;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateZ(20px);
+    transform-origin: 4% 4%; /* fingertip */
+    transition: opacity calc(500ms * var(--t));
+}
+
+.finger[data-show] {
+    opacity: 1;
+    animation: sway calc(1.8s / max(var(--t), 0.001)) ease-in-out infinite;
+}
+
+@keyframes sway {
+    0%, 100% { transform: translateZ(20px) translateX(0) rotate(0deg); }
+    50% { transform: translateZ(20px) translateX(-28%) rotate(-8deg); }
+}
+
+[data-open] .finger {
+    display: none;
 }
 
 /* ---------- Stage: camera over the strip ---------- */

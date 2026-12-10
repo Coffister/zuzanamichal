@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import textmark from "@/assets/zm-textmark.svg";
 import mark from "@/assets/zm-mark.svg";
+import finger from "@/assets/finger.webp";
 import styles from "./Invitation.module.css";
 
 const PANELS = 5; // Svadba, Občerstvenie, Pohoda, Deti, Potvrdenie (blank for now)
@@ -18,6 +19,25 @@ export default function Invitation() {
     // Scrolling (the camera) switches on only once unfolding is done; with
     // snapping live, the browser chases the moving panels and scrolls on its own.
     const [ready, setReady] = useState(false);
+    // Swipe hint: a finger appears after 3 s without any interaction.
+    const [hint, setHint] = useState(false);
+
+    useEffect(() => {
+        if (open) return setHint(false);
+        let timer = 0;
+        const reset = () => {
+            setHint(false);
+            clearTimeout(timer);
+            timer = setTimeout(() => setHint(true), 3000);
+        };
+        reset();
+        const events = ["pointerdown", "pointermove", "keydown", "touchstart"] as const;
+        events.forEach((e) => addEventListener(e, reset));
+        return () => {
+            clearTimeout(timer);
+            events.forEach((e) => removeEventListener(e, reset));
+        };
+    }, [open]);
 
     // The page is laid out for the open state. The closed card is the same panel
     // scaled down (--k) and shifted (--ty) into the gap between the enlarged logo
@@ -84,17 +104,19 @@ export default function Invitation() {
                 <img src={textmark} alt="Zuzana & Michal" />
             </h1>
 
-            <div className={styles.stage}>
+            <div className={styles.stage} onClick={() => setOpen(true)}>
                 <div className={styles.strip} style={{ "--n": PANELS } as CSSProperties}>
-                    <Panel i={1} />
+                    <Panel i={1}>
+                        <img className={styles.finger} src={finger} alt="" data-show={hint || undefined} />
+                    </Panel>
                 </div>
             </div>
 
             <footer className={styles.footer} aria-hidden={open}>
                 <p className={styles.lead}>Pozývame vás na našu svadbu</p>
-                <button className={styles.cta} onClick={() => setOpen(true)} tabIndex={open ? -1 : 0}>
-                    <span className={styles.swipe} aria-hidden />
-                    Posuňte pre otvorenie
+                {/* Visible only on keyboard focus; touch and mouse users swipe or click the card. */}
+                <button className={styles.srOnly} onClick={() => setOpen(true)} tabIndex={open ? -1 : 0}>
+                    Otvoriť pozvánku
                 </button>
             </footer>
         </main>
@@ -102,7 +124,8 @@ export default function Invitation() {
 }
 
 // Accordion page `i` (1 = page 2, the one the cover is hinged to).
-function Panel({ i }: { i: number }) {
+// `children` ride along on page 2, i.e. on the closed card.
+function Panel({ i, children }: { i: number; children?: ReactNode }) {
     return (
         <div
             className={styles.panel}
@@ -118,6 +141,7 @@ function Panel({ i }: { i: number }) {
                 </div>
             )}
             {i < PANELS - 1 && <Panel i={i + 1} />}
+            {children}
         </div>
     );
 }
