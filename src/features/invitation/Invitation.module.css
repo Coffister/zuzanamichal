@@ -5,6 +5,7 @@
     --paper: #F8F5EF;
     --shadow: 0 2px 6px rgb(60 40 30 / 0.12), 0 18px 40px rgb(60 40 30 / 0.18);
 
+    position: relative;
     height: 100dvh;
     display: flex;
     flex-direction: column;
@@ -27,34 +28,37 @@
     justify-content: center;
 }
 
+/* Layout is always the OPEN layout (small logo, big panels); the closed look
+   is only transforms on top of it, so opening never re-lays out the page.
+   --logo-s, --k and --ty are measured in Invitation.tsx. */
 .heading img {
-    width: min(62vw, 320px);
+    width: min(36vw, 170px);
     height: auto;
-    transition: width calc(1000ms * var(--t)) var(--ease);
+    transform-origin: top center;
+    transform: scale(var(--logo-s, 1.8));
+    transition: transform calc(1000ms * var(--t)) var(--ease);
     filter: brightness(0) invert(1); /* white, as in the mockup; drop for the original colours */
 }
 
 [data-open] .heading img {
-    width: min(36vw, 170px); /* smaller once open, the invitation gets the room */
+    transform: none;
 }
 
+/* Overlay, not in the flow: fading it out changes no layout. */
 .footer {
-    position: relative; /* above the strip, which reaches under it */
-    max-height: 240px;
-    overflow: hidden;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--spacing-xs);
     padding: var(--spacing-sm) var(--spacing-md) clamp(16px, 4dvh, 40px);
-    transition: opacity calc(400ms * var(--t)), max-height calc(1000ms * var(--t)) var(--ease),
-        padding calc(1000ms * var(--t)) var(--ease);
+    transition: opacity calc(400ms * var(--t));
 }
 
-/* Collapses while the invitation opens, so the panels grow into the space. */
 [data-open] .footer {
-    max-height: 0;
-    padding-block: 0;
     opacity: 0;
     visibility: hidden;
 }
@@ -160,14 +164,15 @@
 /* Root panel = page 2 (the cover's hinge is its left edge). Its margins keep
    room for the opened cover on the left and the unfolded pages on the right
    (nested panels don't count toward scroll width), so every page can be centred.
-   Closed: shifted one panel left so the cover is centred, slightly askew. */
+   Closed: shifted one panel left so the cover is centred, scaled down to fit
+   between the big logo and the footer, slightly askew. */
 .strip > .panel {
     position: relative;
     flex: none;
     margin-left: var(--w);
     margin-right: calc(var(--w) * (var(--n) - 2) + var(--pad));
     perspective: 2400px;
-    transform: translateX(calc(-1 * var(--w))) rotate(-3deg);
+    transform: translate(calc(-1 * var(--w)), var(--ty, 0px)) scale(var(--k, 0.8)) rotate(-3deg);
     /* same timing as the cover, so the card stays put while the cover swings open */
     transition: transform calc(1000ms * var(--t)) var(--ease);
 }

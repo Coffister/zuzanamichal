@@ -1,9 +1,11 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import textmark from "@/assets/zm-textmark.svg";
 import mark from "@/assets/zm-mark.svg";
 import styles from "./Invitation.module.css";
 
 const PANELS = 5; // Svadba, Občerstvenie, Pohoda, Deti, Potvrdenie (blank for now)
+const LOGO_SCALE = 1.8; // closed logo size relative to the open one
+const GAP = 16; // closed card's minimum distance from logo and footer
 
 // The invitation is one strip of paper. The cover hangs on the left edge of
 // page 2 and opens to the left like a book; its inside is page 1. Pages 3+ hang
@@ -16,6 +18,31 @@ export default function Invitation() {
     // Scrolling (the camera) switches on only once unfolding is done; with
     // snapping live, the browser chases the moving panels and scrolls on its own.
     const [ready, setReady] = useState(false);
+
+    // The page is laid out for the open state. The closed card is the same panel
+    // scaled down (--k) and shifted (--ty) into the gap between the enlarged logo
+    // and the footer overlay; opening animates only transforms back to none.
+    const mainRef = useRef<HTMLElement>(null);
+    useLayoutEffect(() => {
+        const main = mainRef.current!;
+        const logo = main.querySelector("h1 img") as HTMLElement;
+        const footer = main.querySelector("footer") as HTMLElement;
+        const panel = main.querySelector(`.${styles.strip} > .${styles.panel}`) as HTMLElement;
+        const fit = () => {
+            // offset* ignore transforms, so these are the untransformed (open) positions
+            const top = logo.offsetTop + logo.offsetHeight * LOGO_SCALE + GAP;
+            const bottom = footer.offsetTop - GAP;
+            const h = panel.offsetHeight;
+            const k = Math.min(1, (bottom - top) / h);
+            main.style.setProperty("--logo-s", String(LOGO_SCALE));
+            main.style.setProperty("--k", String(k));
+            main.style.setProperty("--ty", `${(top + bottom) / 2 - (panel.offsetTop + h / 2)}px`);
+        };
+        fit();
+        const ro = new ResizeObserver(fit);
+        [main, footer, logo].forEach((el) => ro.observe(el));
+        return () => ro.disconnect();
+    }, []);
 
     useEffect(() => {
         if (open && matchMedia("(prefers-reduced-motion: reduce)").matches) setReady(true);
@@ -44,6 +71,7 @@ export default function Invitation() {
 
     return (
         <main
+            ref={mainRef}
             className={styles.page}
             data-open={open || undefined}
             data-ready={ready || undefined}
