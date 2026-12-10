@@ -1,45 +1,71 @@
 .page {
-    min-height: 100dvh;
+    --t: 1; /* time scale; 0 under reduced motion */
+    --ease: cubic-bezier(0.45, 0.05, 0.25, 1);
+    --ratio: calc(1140 / 1784); /* proportions of the border SVG */
+    --paper: #F8F5EF;
+    --shadow: 0 2px 6px rgb(60 40 30 / 0.12), 0 18px 40px rgb(60 40 30 / 0.18);
+
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
     background: url("@/assets/background.webp") center / cover no-repeat;
     overflow: hidden;
 }
 
-/* ---------- Closed ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .page {
+        --t: 0;
+    }
+}
 
-.intro {
-    min-height: 100dvh;
+/* ---------- Heading & footer ---------- */
+
+.heading {
+    margin: 0;
+    padding: clamp(16px, 5dvh, 48px) var(--spacing-md) var(--spacing-sm);
+    display: flex;
+    justify-content: center;
+}
+
+.heading img {
+    width: min(62vw, 320px);
+    height: auto;
+    filter: brightness(0) invert(1); /* white, as in the mockup; drop for the original colours */
+}
+
+.footer {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: var(--spacing-md);
-    padding: var(--spacing-lg) var(--spacing-md);
-    text-align: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm) var(--spacing-md) clamp(16px, 4dvh, 40px);
+    transition: opacity calc(400ms * var(--t));
 }
 
-.logo {
-    font-family: var(--font-script);
-    font-weight: 400;
-    font-size: clamp(44px, 12vw, 72px);
-    line-height: 1;
+[data-open] .footer {
+    opacity: 0;
+    visibility: hidden; /* keeps its height, so the panels don't resize mid-animation */
 }
 
+/* Placeholder for the torn-paper brush stroke behind the text. */
 .lead {
+    padding: var(--spacing-md) var(--spacing-xl);
+    background: radial-gradient(closest-side, var(--paper) 70%, transparent);
     font-family: var(--font-display);
     font-size: var(--font-size-subtitle);
+    text-align: center;
 }
 
 .cta {
     all: unset;
-    display: inline-flex;
+    display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     min-height: 48px;
     padding: var(--spacing-xs) var(--spacing-md);
     font-size: var(--font-size-caption);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: 0.06em;
     cursor: pointer;
 }
 
@@ -48,51 +74,48 @@
     outline-offset: 4px;
 }
 
-.cta span {
-    animation: nudge 1.6s ease-in-out infinite;
-}
-
-@keyframes nudge {
-    50% { transform: translateY(6px); }
-}
-
-/* ---------- Panel (one side of the invitation) ---------- */
-
-.panel {
-    --ratio: calc(1140 / 1784); /* proportions of the border SVG */
-    flex: none;
+/* Fingertip sliding right → left: "swipe to the side". */
+.swipe {
     position: relative;
-    aspect-ratio: 1140 / 1784;
-    container-type: inline-size;
-    background: #F8F5EF;
-    box-shadow: 0 2px 6px rgb(60 40 30 / 0.12), 0 18px 40px rgb(60 40 30 / 0.18);
+    width: 72px;
+    height: 20px;
 }
 
-/* The thin red frame with scooped corners: the SVG as a 9-slice border-image,
-   so the corners keep their shape at any panel size. */
-.frame {
+.swipe::before {
+    content: "";
     position: absolute;
-    inset: 6cqi;
-    border: 5.5cqi solid transparent;
-    border-image: url("@/assets/invitation-border.svg") 80 / 5.5cqi stretch;
+    top: 2px;
+    right: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.9);
+    box-shadow: 0 1px 4px rgb(60 40 30 / 0.35);
+    animation: swipe 1.8s var(--ease) infinite;
+    animation-duration: calc(1.8s / max(var(--t), 0.001));
 }
 
-.closed {
-    width: min(62vw, 300px, (100dvh - 320px) * var(--ratio));
-    view-transition-name: invitation;
+@keyframes swipe {
+    0% { transform: translateX(0); opacity: 0; }
+    15% { opacity: 1; }
+    70% { transform: translateX(-56px); opacity: 1; }
+    100% { transform: translateX(-56px); opacity: 0; }
 }
 
-/* ---------- Open: horizontal strip, camera = scroll position ---------- */
+/* ---------- Stage: camera over the strip ---------- */
+
+.stage {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+}
 
 .strip {
-    height: 100dvh;
+    height: 100%;
     display: flex;
     align-items: center;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 7vw;
     padding-inline: 7vw;
+    overflow: hidden;
     scrollbar-width: none;
 }
 
@@ -100,34 +123,84 @@
     display: none;
 }
 
-.strip .panel {
-    width: min(86vw, 440px, (100dvh - 64px) * var(--ratio));
+[data-ready] .strip {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 7vw;
+}
+
+/* ---------- Panels ---------- */
+
+.panel {
+    /* cq units resolve against .stage, so every nested panel gets the same width */
+    --w: min(86cqw, 440px, (100cqh - 16px) * var(--ratio));
+    width: var(--w);
+    aspect-ratio: 1140 / 1784;
+    transform-style: preserve-3d;
     scroll-snap-align: start;
     scroll-snap-stop: always; /* one panel per swipe */
 }
 
+/* Root panel = page 1. Closed: centred and slightly askew; opening: straightens
+   and slides to the left edge while the rest unfolds. */
+.strip > .panel {
+    position: relative;
+    flex: none;
+    perspective: 2400px;
+    transform: translateX(calc((100cqw - var(--w)) / 2 - 7vw)) rotate(-3deg);
+    transition: transform calc(900ms * var(--t)) var(--ease);
+}
+
+[data-open] .strip > .panel {
+    transform: none;
+}
+
+/* Every other panel hangs on the right edge of its parent, folded back over it. */
+.panel .panel {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    transform-origin: left center;
+    transform: rotateY(-180deg) translateZ(calc(-1 * var(--z)));
+    transition: transform calc(1000ms * var(--t)) var(--ease);
+    transition-delay: calc((500ms + (var(--i) - 1) * 450ms) * var(--t));
+}
+
+[data-open] .panel .panel {
+    transform: none;
+}
+
+.front,
+.back {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    backface-visibility: hidden;
+    box-shadow: var(--shadow);
+}
+
+.back {
+    transform: rotateY(180deg);
+    display: grid;
+    place-items: center;
+}
+
 /* Fold line between neighbouring panels. */
-.strip .panel + .panel {
-    box-shadow: inset 10px 0 12px -10px rgb(60 40 30 / 0.25),
-        0 2px 6px rgb(60 40 30 / 0.12), 0 18px 40px rgb(60 40 30 / 0.18);
+.panel .panel > .front {
+    box-shadow: inset 10px 0 12px -10px rgb(60 40 30 / 0.25), var(--shadow);
 }
 
-.strip .panel:first-child {
-    view-transition-name: invitation;
+.mark {
+    width: 42%;
+    height: auto;
 }
 
-::view-transition-group(invitation) {
-    animation-duration: 700ms;
-    animation-timing-function: var(--ease-out);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
-        animation: none;
-    }
-    .cta span {
-        animation: none;
-    }
+/* Thin red frame with scooped corners: the SVG as a 9-slice border-image,
+   so the corners keep their shape at any panel size. */
+.frame {
+    position: absolute;
+    inset: calc(var(--w) * 0.06);
+    border: calc(var(--w) * 0.055) solid transparent;
+    border-image: url("@/assets/invitation-border.svg") 80 / calc(var(--w) * 0.055) stretch;
 }
