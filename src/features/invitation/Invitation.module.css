@@ -142,29 +142,42 @@
     scroll-snap-stop: always; /* one panel per swipe */
 }
 
-/* Root panel = page 1. Closed: centred and slightly askew; opening: straightens
-   and slides to the left edge while the rest unfolds. */
+/* Root panel = page 2 (the cover's hinge is its left edge). It keeps one panel
+   width free on its left for the opened cover. Closed: centred and slightly
+   askew; opening: straightens and slides left while everything unfolds. */
 .strip > .panel {
     position: relative;
     flex: none;
+    margin-left: var(--w);
     perspective: 2400px;
-    transform: translateX(calc((100cqw - var(--w)) / 2 - 7vw)) rotate(-3deg);
-    transition: transform calc(900ms * var(--t)) var(--ease);
+    transform: translateX(calc((100cqw - var(--w)) / 2 - 7vw - var(--w))) rotate(-3deg);
+    /* same timing as the cover, so the card stays put while the cover swings open */
+    transition: transform calc(1000ms * var(--t)) var(--ease);
 }
 
 [data-open] .strip > .panel {
     transform: none;
 }
 
-/* Every other panel hangs on the right edge of its parent, folded back over it. */
+/* Accordion pages hang on the right edge of their parent, folded behind it.
+   Direction alternates; the 1px push keeps each fold behind the one before. */
 .panel .panel {
     position: absolute;
     top: 0;
     left: 100%;
     transform-origin: left center;
-    transform: rotateY(-180deg) translateZ(calc(-1 * var(--z)));
+    transform: rotateY(calc(var(--s) * 180deg)) translateZ(calc(var(--s) * 1px));
     transition: transform calc(1000ms * var(--t)) var(--ease);
-    transition-delay: calc((500ms + (var(--i) - 1) * 450ms) * var(--t));
+    transition-delay: calc((1100ms + (var(--i) - 2) * 450ms) * var(--t));
+}
+
+/* The cover hangs on the left edge of page 2, folded over its front. */
+.panel > .cover {
+    left: auto;
+    right: 100%;
+    transform-origin: right center;
+    transform: rotateY(180deg) translateZ(-1px);
+    transition-delay: 0ms;
 }
 
 [data-open] .panel .panel {
@@ -189,6 +202,10 @@
 /* Fold line between neighbouring panels. */
 .panel .panel > .front {
     box-shadow: inset 10px 0 12px -10px rgb(60 40 30 / 0.25), var(--shadow);
+}
+
+.cover > .front {
+    box-shadow: inset -10px 0 12px -10px rgb(60 40 30 / 0.25), var(--shadow);
 }
 
 .mark {

@@ -1,13 +1,15 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import textmark from "@/assets/zm-textmark.svg";
 import mark from "@/assets/zm-mark.svg";
 import styles from "./Invitation.module.css";
 
 const PANELS = 5; // Svadba, Občerstvenie, Pohoda, Deti, Potvrdenie (blank for now)
 
-// The invitation is one strip of paper folded like an accordion. Each panel is
-// hinged on the right edge of the previous one (nested elements), so unfolding
-// is just every hinge rotating from -180° to 0°. Panel 1's back is the cover.
+// The invitation is one strip of paper. The cover hangs on the left edge of
+// page 2 and opens to the left like a book; its inside is page 1. Pages 3+ hang
+// on the right edge of the previous page, folded behind it as an accordion
+// (alternating mountain / valley), and unfold to the right one after another.
+// Hinges are nested elements, so unfolding is just each one rotating back to 0°.
 // Once open, the strip is a native scroll-snap row: the "camera" is the scroll.
 export default function Invitation() {
     const [open, setOpen] = useState(false);
@@ -56,7 +58,7 @@ export default function Invitation() {
 
             <div className={styles.stage}>
                 <div className={styles.strip}>
-                    <Panel i={0} />
+                    <Panel i={1} />
                 </div>
             </div>
 
@@ -71,21 +73,36 @@ export default function Invitation() {
     );
 }
 
+// Accordion page `i` (1 = page 2, the one the cover is hinged to).
 function Panel({ i }: { i: number }) {
     return (
         <div
             className={styles.panel}
-            // Folded panels sit a hair apart in depth so the stack never z-fights;
-            // halving per level keeps each one between its neighbours.
-            style={{ "--i": i, "--z": `${2 ** (PANELS - i) / 4}px` } as CSSProperties}
+            // --s: fold direction, alternating like an accordion (page 3 folds back, page 4 forward, ...)
+            style={{ "--i": i, "--s": i % 2 ? -1 : 1 } as CSSProperties}
         >
-            <section className={styles.front} aria-label={`Strana ${i + 1}`}>
+            <Faces label={`Strana ${i + 1}`} />
+            {i === 1 && (
+                <div className={`${styles.panel} ${styles.cover}`}>
+                    <Faces label="Strana 1">
+                        <img className={styles.mark} src={mark} alt="" />
+                    </Faces>
+                </div>
+            )}
+            {i < PANELS - 1 && <Panel i={i + 1} />}
+        </div>
+    );
+}
+
+function Faces({ label, children }: { label: string; children?: ReactNode }) {
+    return (
+        <>
+            <section className={styles.front} aria-label={label}>
                 <div className={styles.frame} />
             </section>
             <div className={styles.back} aria-hidden>
-                {i === 1 && <img className={styles.mark} src={mark} alt="" />}
+                {children}
             </div>
-            {i < PANELS - 1 && <Panel i={i + 1} />}
-        </div>
+        </>
     );
 }
