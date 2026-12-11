@@ -3,10 +3,11 @@ import textmark from "@/assets/zm-textmark.svg";
 import mark from "@/assets/zm-mark.svg";
 import finger from "@/assets/finger.webp";
 import { emptyRsvp, type Rsvp } from "@/features/rsvp/types";
+import AttendancePage from "./pages/AttendancePage";
 import WeddingPage from "./pages/WeddingPage";
 import styles from "./Invitation.module.css";
 
-const PANELS = 5; // Svadba, Občerstvenie, Pohoda, Deti, Potvrdenie (blank for now)
+const PANELS = 6; // Svadba, Potvrdenie účasti, Občerstvenie, Pohoda, Deti, Súhrn (3–6 blank for now)
 const LOGO_SCALE = 1.8; // closed logo size relative to the open one
 const GAP = 16; // closed card's minimum distance from logo and footer
 
@@ -99,7 +100,10 @@ export default function Invitation() {
             ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
 
     // Page contents by index (0 = page 1, the inside of the cover).
-    const pages: ReactNode[] = [<WeddingPage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(2)} />];
+    const pages: ReactNode[] = [
+        <WeddingPage onNext={() => goTo(2)} />,
+        <AttendancePage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(3)} />,
+    ];
 
     return (
         <main

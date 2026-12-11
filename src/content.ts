@@ -10,15 +10,9 @@ export const content = {
 
     wedding: {
         title: "Svadba",
-        intro: "Budeme radi, ak tento deň oslávite s nami.",
-        program: [
-            { time: "16:00", title: "Obrad v záhrade" },
-            { time: "17:00", title: "Gratulácie a prípitok" },
-            { time: "18:00", title: "Večera" },
-            { time: "20:00", title: "Prvý tanec" },
-            { time: "24:00", title: "Polnočné prekvapenie" },
-        ],
-        dressCode: "Pohodlne, športovo elegantne. Opätky nechajte doma, budeme na tráve.",
+        intro: "Bude to neformálna, priateľská svadba. Žiadne prísne pravidlá, len dobrí ľudia, jedlo a tanec. Oblečte sa tak, aby vám bolo pohodlne.",
+        time: "16:00",
+        transport: "Ak nemáte ako prísť alebo sa vrátiť domov, radi vám zariadime odvoz. Stačí nám dať vedieť.",
     },
 } as const;
 
