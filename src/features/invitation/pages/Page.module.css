@@ -62,8 +62,7 @@
 
 .form {
     display: flex;
-    flex-direction: column;
-    gap: var(--spacing-lg);
+    flex-direction: column; /* no gap: each step's spacing lives inside its Collapse */
 }
 
 .field {
@@ -154,7 +153,8 @@
 
 .choices {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap; /* the hold hint takes its own line */
+    gap: 0 10px;
 }
 
 .choices button,
@@ -272,14 +272,84 @@
 
 .footnote {
     margin-top: auto;
-    padding-top: var(--spacing-md);
     text-align: center;
     letter-spacing: 0.06em;
     color: var(--accent);
     text-wrap: balance;
 }
 
-/* Each step of the form slides in as it appears. */
+/* ---------- Motion ---------- */
+
+/* Collapse: height animates through grid rows 0fr ↔ 1fr; content fades and
+   rises in after the space opens, and fades out before it closes. */
+.collapse {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 450ms var(--ease-out) 120ms;
+}
+
+.collapse[data-open] {
+    grid-template-rows: 1fr;
+    transition-delay: 0ms;
+}
+
+.collapse > div {
+    min-height: 0;
+    overflow: hidden;
+    /* room for focus outlines and the hold fill, which overflow:hidden would clip */
+    margin-inline: -4px;
+    padding-inline: 4px;
+    padding-top: var(--spacing-lg); /* the step's spacing collapses with it */
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 200ms, transform 200ms;
+}
+
+.collapse[data-open] > div {
+    opacity: 1;
+    transform: none;
+    transition: opacity 350ms 150ms, transform 450ms var(--ease-out) 150ms;
+}
+
+.holdHint {
+    flex-basis: 100%;
+    text-align: center;
+    color: var(--ink-muted);
+}
+
+.holdHint > div {
+    padding-top: 10px;
+}
+
+/* Neprídem: a fill grows over --hold while pressed, drains fast on release. */
+.hold {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none; /* no iOS long-press menu */
+    touch-action: none; /* a slight finger move mustn't cancel the hold */
+}
+
+.hold::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--sky);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 300ms ease-out;
+}
+
+.hold[data-holding]::before {
+    transform: scaleX(1);
+    transition: transform var(--hold) linear;
+}
+
+/* Each item added to a list slides in as it appears. */
 .reveal {
     animation: reveal 450ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -295,4 +365,11 @@
     .reveal {
         animation: none;
     }
+
+    .collapse,
+    .collapse > div {
+        transition: none !important;
+    }
+
+    /* The hold fill stays: it is a progress indicator, not decoration. */
 }

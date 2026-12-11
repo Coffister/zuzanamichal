@@ -1,6 +1,9 @@
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { newGuest, type Rsvp } from "@/features/rsvp/types";
 import styles from "./Page.module.css";
+
+const NAME_PAUSE_MS = 900; // Prídem / Neprídem wait until the guest stops typing
+const HOLD_MS = 3000; // Neprídem must be held this long
 
 interface Props {
     rsvp: Rsvp;
@@ -9,7 +12,7 @@ interface Props {
     onDecline: () => void;
 }
 
-// Page 2: who is coming. Steps appear one at a time:
+// Page 2: who is coming. Steps open one after another and close smoothly:
 // name → prídem / neprídem → companion? → companion names → next.
 export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Props) {
     // null = not answered yet; kept here because "no" leaves no trace in the data.
@@ -19,14 +22,23 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
 
     const [me, ...companions] = rsvp.guests;
     const nameDone = me.name.trim().length >= 2;
-    const coming = nameDone && rsvp.attending === true;
+
+    // Next step appears after a pause in typing (or on leaving the field), not on the first letters.
+    const [nameSettled, setNameSettled] = useState(nameDone);
+    useEffect(() => {
+        if (!nameDone) return setNameSettled(false);
+        const t = setTimeout(() => setNameSettled(true), NAME_PAUSE_MS);
+        return () => clearTimeout(t);
+    }, [me.name, nameDone]);
+    const askAttending = nameDone && nameSettled;
+
+    const coming = askAttending && rsvp.attending === true;
     const companionsDone = withCompanion === false || (withCompanion && companions.length > 0 && draft === null);
 
-    const update = (patch: Partial<Rsvp>) => setRsvp((r) => ({ ...r, ...patch }));
     const dropCompanions = () => setRsvp((r) => ({ ...r, guests: r.guests.slice(0, 1) }));
 
     const chooseAttending = (yes: boolean) => {
-        update({ attending: yes });
+        setRsvp((r) => ({ ...r, attending: yes }));
         if (yes) return;
         setWithCompanion(null);
         setDraft(null);
@@ -73,25 +85,26 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
                         autoComplete="name"
                         value={me.name}
                         onChange={(e) => setRsvp((r) => ({ ...r, guests: [{ ...r.guests[0], name: e.target.value }, ...r.guests.slice(1)] }))}
+                        onBlur={() => setNameSettled(nameDone)}
                     />
                 </div>
 
-                {nameDone && (
-                    <fieldset className={`${styles.field} ${styles.reveal}`}>
+                <Collapse open={askAttending}>
+                    <fieldset className={styles.field}>
                         <legend>Prídete na svadbu?</legend>
                         <div className={styles.choices}>
                             <button type="button" aria-pressed={rsvp.attending === true} onClick={() => chooseAttending(true)}>
                                 Prídem
                             </button>
-                            <button type="button" aria-pressed={rsvp.attending === false} onClick={() => chooseAttending(false)}>
+                            <HoldButton pressed={rsvp.attending === false} onConfirm={() => chooseAttending(false)}>
                                 Neprídem
-                            </button>
+                            </HoldButton>
                         </div>
                     </fieldset>
-                )}
+                </Collapse>
 
-                {coming && (
-                    <fieldset className={`${styles.field} ${styles.reveal}`}>
+                <Collapse open={coming}>
+                    <fieldset className={styles.field}>
                         <legend>Prídete so sprievodom?</legend>
                         <div className={styles.choices}>
                             <button type="button" aria-pressed={withCompanion === true} onClick={() => chooseCompanion(true)}>
@@ -102,10 +115,10 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
                             </button>
                         </div>
                     </fieldset>
-                )}
+                </Collapse>
 
-                {coming && withCompanion && (
-                    <div className={`${styles.field} ${styles.reveal}`}>
+                <Collapse open={coming && withCompanion === true}>
+                    <div className={styles.field}>
                         <span>Pridať sprievod</span>
                         <ul className={styles.companions}>
                             {companions.map((c, n) => (
@@ -137,23 +150,93 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
                             )}
                         </ul>
                         {draft === null && (
-                            <button type="button" className={styles.add} onClick={() => setDraft("")}>
+                            <button type="button" className={`${styles.add} ${styles.reveal}`} onClick={() => setDraft("")}>
                                 + Pridať ďalšiu osobu
                             </button>
                         )}
                     </div>
-                )}
+                </Collapse>
 
-                {coming && companionsDone && (
-                    <button type="submit" className={`${styles.primary} ${styles.reveal}`}>
+                <Collapse open={coming && !!companionsDone}>
+                    <button type="submit" className={styles.primary}>
                         Ďalej
                     </button>
-                )}
+                </Collapse>
             </form>
 
-            {coming && (
-                <p className={styles.footnote}>Ak prídu s vami aj deti, nájdete pre ne samostatný zoznam v liste „Idem s deťmi“.</p>
-            )}
+            {/* Children have their own page; no need to mention them to someone coming alone. */}
+            <Collapse open={coming && withCompanion !== false} className={styles.footnote}>
+                <p>Ak prídu s vami aj deti, nájdete pre ne samostatný zoznam v liste „Idem s deťmi“.</p>
+            </Collapse>
         </div>
+    );
+}
+
+// Opens and closes its content by animating the height (grid rows 0fr ↔ 1fr),
+// so nothing pops in or vanishes. Closed content stays mounted but inert.
+function Collapse({ open, className = "", children }: { open: boolean; className?: string; children: ReactNode }) {
+    return (
+        <div className={`${styles.collapse} ${className}`} data-open={open || undefined} inert={!open}>
+            <div>{children}</div>
+        </div>
+    );
+}
+
+// A button that acts only after being held for HOLD_MS: it fills up while held,
+// drains if let go early. Guards "Neprídem" against a stray tap.
+function HoldButton({ pressed, onConfirm, children }: { pressed: boolean; onConfirm: () => void; children: ReactNode }) {
+    const [holding, setHolding] = useState(false);
+    const [hint, setHint] = useState(false); // shown after a press that was too short
+    const timer = useRef<number | undefined>(undefined);
+
+    const start = () => {
+        if (timer.current) return;
+        setHolding(true);
+        setHint(false);
+        timer.current = window.setTimeout(() => {
+            timer.current = undefined;
+            setHolding(false);
+            onConfirm();
+        }, HOLD_MS);
+    };
+
+    const stop = () => {
+        if (!timer.current) return;
+        clearTimeout(timer.current);
+        timer.current = undefined;
+        setHolding(false);
+        setHint(true);
+    };
+
+    useEffect(() => () => clearTimeout(timer.current), []);
+
+    const isKey = (e: KeyboardEvent) => e.key === " " || e.key === "Enter";
+
+    return (
+        <>
+            <button
+                type="button"
+                className={styles.hold}
+                style={{ "--hold": `${HOLD_MS}ms` } as CSSProperties}
+                aria-pressed={pressed}
+                aria-describedby="hold-hint"
+                data-holding={holding || undefined}
+                onPointerDown={start}
+                onPointerUp={stop}
+                onPointerLeave={stop}
+                onPointerCancel={stop}
+                onContextMenu={(e) => e.preventDefault()}
+                onKeyDown={(e) => isKey(e) && (e.preventDefault(), !e.repeat && start())}
+                onKeyUp={(e) => isKey(e) && stop()}
+                onClick={(e) => e.preventDefault()}
+            >
+                <span>{children}</span>
+            </button>
+            <Collapse open={hint} className={styles.holdHint}>
+                <p id="hold-hint" aria-live="polite">
+                    Podržte tlačidlo 3 sekundy
+                </p>
+            </Collapse>
+        </>
     );
 }
