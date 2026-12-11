@@ -75,6 +75,14 @@
     text-wrap: balance;
 }
 
+/* The brush's solid core sits ~3 % above its box centre, so the text is nudged
+   up to look centred; tilted slightly, as in Figma. */
+.lead span {
+    display: inline-block;
+    translate: 0 -4px;
+    rotate: -2deg;
+}
+
 .lead::before {
     content: "";
     position: absolute;
@@ -206,8 +214,11 @@
     left: 100%;
     transform-origin: left center;
     transform: rotateY(calc(var(--s) * 180deg)) translateZ(calc(var(--s) * 1px));
-    transition: transform calc(1000ms * var(--t)) var(--ease);
-    transition-delay: calc((1100ms + (var(--i) - 2) * 450ms) * var(--t));
+    /* Page 3 (peeking at the right edge) unfolds right after the cover starts;
+       pages 4+ are off screen, so they follow quickly and the camera unlocks
+       after ~1.7 s instead of waiting for each fold in turn. */
+    transition: transform calc((1000ms - min(var(--i) - 2, 1) * 400ms) * var(--t)) var(--ease);
+    transition-delay: calc((600ms + (var(--i) - 2) * 150ms) * var(--t));
 }
 
 /* The cover hangs on the left edge of page 2, folded over its front. */
@@ -216,7 +227,68 @@
     right: 100%;
     transform-origin: right center;
     transform: rotateY(180deg) translateZ(-1px);
+    transition-duration: calc(1000ms * var(--t));
     transition-delay: 0ms;
+}
+
+/* ---------- Closed: entrance and idle motion ---------- */
+
+/* On load the logo, the card and the line below come in one after another. */
+@keyframes enter {
+    from {
+        opacity: 0;
+        translate: 0 16px;
+    }
+}
+
+.heading img {
+    animation: enter 900ms var(--ease) backwards;
+}
+
+.stage {
+    animation: enter 900ms var(--ease) 150ms backwards;
+}
+
+.footer {
+    animation: enter 900ms var(--ease) 300ms backwards;
+}
+
+/* While closed, the card floats gently and every few seconds the cover lifts
+   a little at its free edge, as if about to open. */
+@keyframes float {
+    50% {
+        translate: 0 -6px;
+    }
+}
+
+@keyframes peek {
+    0%, 55%, 100% {
+        transform: rotateY(180deg) translateZ(-1px);
+    }
+    70% {
+        transform: rotateY(158deg) translateZ(-1px);
+    }
+    80% {
+        transform: rotateY(172deg) translateZ(-1px);
+    }
+}
+
+.page:not([data-open]) .stage {
+    animation: enter 900ms var(--ease) 150ms backwards, float 5s ease-in-out 1.2s infinite;
+}
+
+.page:not([data-open]) .cover {
+    animation: peek 5s ease-in-out 1.8s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .heading img,
+    .stage,
+    .footer,
+    .page:not([data-open]) .stage,
+    .page:not([data-open]) .cover {
+        animation: none;
+    }
 }
 
 [data-open] .panel .panel {

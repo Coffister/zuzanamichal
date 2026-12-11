@@ -23,8 +23,14 @@ export const content = {
     // PLACEHOLDER until the couple sends the menu.
     food: {
         title: "Občerstvenie",
-        intro: "Hladní ani smädní neodídete. Tešiť sa môžete na",
-        menu: ["slávnostnú večeru", "sladký stôl a svadobnú tortu", "polnočné občerstvenie", "víno priamo z vinárstva"],
+        intro: "Hladní ani smädní neodídete. Tešiť sa môžete na:",
+        // icon: an image from src/assets (import it here); without one a placeholder circle shows
+        menu: [
+            { label: "Slávnostná večera" },
+            { label: "Sladký stôl a torta" },
+            { label: "Polnočné občerstvenie" },
+            { label: "Víno z vinárstva" },
+        ] as { label: string; icon?: string }[],
         question: "Má niekto z vás obmedzenia v strave?",
         privacy: "Údaje o strave použijeme len na prípravu jedla a po svadbe ich vymažeme.",
     },

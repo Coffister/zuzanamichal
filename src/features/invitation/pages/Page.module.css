@@ -363,13 +363,37 @@
 
 /* ---------- Občerstvenie (no Figma yet: Svadba's header + Účasť's form) ---------- */
 
+/* Food categories: icon above the label, two per row. */
 .menu {
     display: grid;
-    gap: 4px;
-    margin: 12px 0 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 12px;
+    align-self: stretch;
+    margin: 20px 0 0;
     padding: 0;
     list-style: none;
     color: var(--accent);
+}
+
+.menu li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-wrap: balance;
+}
+
+.menu img,
+.iconSlot {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+}
+
+/* Until the icons exist: a faint sky circle holds their place. */
+.iconSlot {
+    border: 1.5px dashed var(--sky);
+    border-radius: 50%;
 }
 
 .foodForm {

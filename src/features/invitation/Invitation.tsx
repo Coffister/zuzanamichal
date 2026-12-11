@@ -56,15 +56,21 @@ export default function Invitation() {
         const logo = main.querySelector("h1 img") as HTMLElement;
         const footer = main.querySelector("footer") as HTMLElement;
         const panel = main.querySelector(`.${styles.strip} > .${styles.panel}`) as HTMLElement;
+        // offset* ignore transforms, so these are the untransformed (open) positions.
+        // Summed up to <main>: an animated (translated) ancestor becomes an offsetParent.
+        const topIn = (el: HTMLElement) => {
+            let t = 0;
+            for (let e: HTMLElement | null = el; e && e !== main; e = e.offsetParent as HTMLElement | null) t += e.offsetTop;
+            return t;
+        };
         const fit = () => {
-            // offset* ignore transforms, so these are the untransformed (open) positions
-            const top = logo.offsetTop + logo.offsetHeight * LOGO_SCALE + GAP;
-            const bottom = footer.offsetTop - GAP;
+            const top = topIn(logo) + logo.offsetHeight * LOGO_SCALE + GAP;
+            const bottom = topIn(footer) - GAP;
             const h = panel.offsetHeight;
             const k = Math.min(1, (bottom - top) / h);
             main.style.setProperty("--logo-s", String(LOGO_SCALE));
             main.style.setProperty("--k", String(k));
-            main.style.setProperty("--ty", `${(top + bottom) / 2 - (panel.offsetTop + h / 2)}px`);
+            main.style.setProperty("--ty", `${(top + bottom) / 2 - (topIn(panel) + h / 2)}px`);
         };
         fit();
         const ro = new ResizeObserver(fit);
@@ -135,7 +141,9 @@ export default function Invitation() {
             </div>
 
             <footer className={styles.footer} aria-hidden={open}>
-                <p className={styles.lead}>Pozývame vás na našu svadbu</p>
+                <p className={styles.lead}>
+                    <span>Pozývame vás na našu svadbu</span>
+                </p>
                 {/* Visible only on keyboard focus; touch and mouse users swipe or click the card. */}
                 <button className={styles.srOnly} onClick={() => setOpen(true)} tabIndex={open ? -1 : 0}>
                     Otvoriť pozvánku
