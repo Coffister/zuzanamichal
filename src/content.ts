@@ -32,6 +32,10 @@ export const content = {
             { label: "Šaláty", detail: "10 šalátov s dresingami" },
             { label: "Vlastná pizza", detail: "upečte si ju sami v peci na drevo", wide: true },
         ] as { label: string; detail: string; icon?: string; wide?: boolean }[],
+    },
+    diet: {
+        title: "Stravovanie",
+        intro: "Aby si každý pochutnal, dajte nám vedieť, čo nesmiete.",
         question: "Má niekto z vás obmedzenia v strave?",
         privacy: "Údaje o strave použijeme len na prípravu jedla a po svadbe ich vymažeme.",
     },
