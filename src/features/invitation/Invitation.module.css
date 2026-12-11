@@ -111,35 +111,6 @@
     border-radius: 999px;
 }
 
-/* Swipe hint: the finger rests its tip on the card and sways sideways.
-   Lives on the closed card (page 2), lifted above the cover. */
-.finger {
-    position: absolute;
-    left: 58%;
-    top: 62%;
-    width: 46%;
-    height: auto;
-    pointer-events: none;
-    opacity: 0;
-    transform: translateZ(20px);
-    transform-origin: 4% 4%; /* fingertip */
-    transition: opacity calc(500ms * var(--t));
-}
-
-.finger[data-show] {
-    opacity: 1;
-    animation: sway calc(1.8s / max(var(--t), 0.001)) ease-in-out infinite;
-}
-
-@keyframes sway {
-    0%, 100% { transform: translateZ(20px) translateX(0) rotate(0deg); }
-    50% { transform: translateZ(20px) translateX(-28%) rotate(-8deg); }
-}
-
-[data-open] .finger {
-    display: none;
-}
-
 /* ---------- Stage: camera over the strip ---------- */
 
 .stage {

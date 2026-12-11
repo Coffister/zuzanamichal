@@ -3,7 +3,6 @@ import textmark from "@/assets/zm-textmark.svg";
 import mark from "@/assets/zm-mark.svg";
 import rings from "@/assets/rings.webp";
 import letters from "@/assets/zm-letters.svg";
-import finger from "@/assets/finger.webp";
 import { emptyRsvp, type Rsvp } from "@/features/rsvp/types";
 import AttendancePage from "./pages/AttendancePage";
 import DeclinePage from "./pages/DeclinePage";
@@ -27,26 +26,6 @@ export default function Invitation() {
     // snapping live, the browser chases the moving panels and scrolls on its own.
     const [ready, setReady] = useState(false);
     const [rsvp, setRsvp] = useState<Rsvp>(emptyRsvp);
-    // Swipe hint: a finger appears after 3 s without any interaction.
-    const [hint, setHint] = useState(false);
-
-    useEffect(() => {
-        if (open) return setHint(false);
-        let timer = 0;
-        const reset = () => {
-            setHint(false);
-            clearTimeout(timer);
-            timer = setTimeout(() => setHint(true), 3000);
-        };
-        reset();
-        const events = ["pointerdown", "pointermove", "keydown", "touchstart"] as const;
-        events.forEach((e) => addEventListener(e, reset));
-        return () => {
-            clearTimeout(timer);
-            events.forEach((e) => removeEventListener(e, reset));
-        };
-    }, [open]);
-
     // The page is laid out for the open state. The closed card is the same panel
     // scaled down (--k) and shifted (--ty) into the gap between the enlarged logo
     // and the footer overlay; opening animates only transforms back to none.
@@ -134,9 +113,7 @@ export default function Invitation() {
 
             <div className={styles.stage} onClick={() => setOpen(true)}>
                 <div className={styles.strip} style={{ "--n": PANELS } as CSSProperties} inert={!open}>
-                    <Panel i={1} pages={pages}>
-                        <img className={styles.finger} src={finger} alt="" data-show={hint || undefined} />
-                    </Panel>
+                    <Panel i={1} pages={pages} />
                 </div>
             </div>
 
@@ -154,8 +131,7 @@ export default function Invitation() {
 }
 
 // Accordion page `i` (1 = page 2, the one the cover is hinged to).
-// `children` ride along on page 2, i.e. on the closed card.
-function Panel({ i, pages, children }: { i: number; pages: ReactNode[]; children?: ReactNode }) {
+function Panel({ i, pages }: { i: number; pages: ReactNode[] }) {
     return (
         <div
             className={styles.panel}
@@ -169,7 +145,6 @@ function Panel({ i, pages, children }: { i: number; pages: ReactNode[]; children
                 </div>
             )}
             {i < PANELS - 1 && <Panel i={i + 1} pages={pages} />}
-            {children}
         </div>
     );
 }
