@@ -7,10 +7,11 @@ import finger from "@/assets/finger.webp";
 import { emptyRsvp, type Rsvp } from "@/features/rsvp/types";
 import AttendancePage from "./pages/AttendancePage";
 import DeclinePage from "./pages/DeclinePage";
+import FoodPage from "./pages/FoodPage";
 import WeddingPage from "./pages/WeddingPage";
 import styles from "./Invitation.module.css";
 
-const PANELS = 6; // Svadba, Potvrdenie účasti, Občerstvenie, Pohoda, Deti, Súhrn (3–6 blank for now)
+const PANELS = 6; // Svadba, Účasť, Občerstvenie, Pohoda, Deti, Súhrn (4–6 blank for now)
 const LOGO_SCALE = 1.8; // closed logo size relative to the open one
 const GAP = 16; // closed card's minimum distance from logo and footer
 
@@ -106,6 +107,7 @@ export default function Invitation() {
     const pages: ReactNode[] = [
         <WeddingPage onNext={() => goTo(2)} />,
         <AttendancePage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(3)} onDecline={() => goTo(PANELS)} />,
+        <FoodPage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(4)} />,
     ];
     if (rsvp.attending === false) pages[PANELS - 1] = <DeclinePage rsvp={rsvp} setRsvp={setRsvp} />;
 

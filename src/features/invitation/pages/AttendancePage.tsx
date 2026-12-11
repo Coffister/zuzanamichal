@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import check from "@/assets/check.svg";
 import flower from "@/assets/flower.webp";
 import { newGuest, type Rsvp } from "@/features/rsvp/types";
+import Collapse from "./Collapse";
 import styles from "./Page.module.css";
 
 const NAME_PAUSE_MS = 900; // Prídem / Neprídem wait until the guest stops typing
@@ -163,16 +164,6 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
             <Collapse open={coming && withCompanion === true} className={styles.footnote}>
                 <p>Ak prídu s vami aj detičky, nájdete pre ne samostatný zoznam v liste „Idem s deťmi“.</p>
             </Collapse>
-        </div>
-    );
-}
-
-// Opens and closes its content by animating the height (grid rows 0fr ↔ 1fr),
-// so nothing pops in or vanishes. Closed content stays mounted but inert.
-function Collapse({ open, className = "", children }: { open: boolean; className?: string; children: ReactNode }) {
-    return (
-        <div className={`${styles.collapse} ${className}`} data-open={open || undefined} inert={!open}>
-            <div>{children}</div>
         </div>
     );
 }

@@ -20,6 +20,14 @@ export const content = {
         venueIntro: "v krásnych vinárskych priestoroch",
         dressCode: "Nejdeme sa hrať na formality a tento deň si chceme užiť, preto sa oblečte pohodlne, športovo-elegantne.",
     },
+    // PLACEHOLDER until the couple sends the menu.
+    food: {
+        title: "Občerstvenie",
+        intro: "Hladní ani smädní neodídete. Tešiť sa môžete na",
+        menu: ["slávnostnú večeru", "sladký stôl a svadobnú tortu", "polnočné občerstvenie", "víno priamo z vinárstva"],
+        question: "Má niekto z vás obmedzenia v strave?",
+        privacy: "Údaje o strave použijeme len na prípravu jedla a po svadbe ich vymažeme.",
+    },
     decline: {
         title: "Budete nám chýbať",
         text: "Je nám ľúto, že to nevyjde. Ak nám chcete niečo odkázať, napíšte nám pár slov.",
