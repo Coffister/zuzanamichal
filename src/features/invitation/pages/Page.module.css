@@ -13,16 +13,16 @@
 
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-md);
+    gap: var(--spacing-lg); /* air between blocks: the page should breathe */
     color: var(--ink);
     font-size: 16px;
-    line-height: 1.5;
+    line-height: 1.6;
 }
 
 .header {
     text-align: center;
     display: grid;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .title {
@@ -34,7 +34,7 @@
 }
 
 .subtitle {
-    font-size: 18px;
+    font-size: 16px;
     letter-spacing: 0.06em;
     color: var(--ink-muted);
     text-wrap: balance;
@@ -46,8 +46,7 @@
 
 .date {
     font-family: var(--font-display);
-    font-size: 20px;
-    font-weight: 600;
+    font-size: 18px;
 }
 
 .label {
@@ -64,12 +63,12 @@
 .form {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-md);
+    gap: var(--spacing-lg);
 }
 
 .field {
     display: grid;
-    gap: 6px;
+    gap: 10px;
     margin: 0;
     padding: 0;
     border: none;
@@ -79,8 +78,11 @@
 .field > span:first-child,
 .field legend {
     padding: 0;
-    margin-bottom: 4px;
-    font-size: 18px;
+    font-size: 16px;
+}
+
+.field legend {
+    margin-bottom: 10px; /* a legend sits outside the fieldset's grid gap */
 }
 
 .field input,
@@ -168,7 +170,7 @@
     justify-content: center;
     padding: 10px 16px;
     border-radius: 8px;
-    font-size: 17px;
+    font-size: 16px;
     letter-spacing: 0.04em;
     text-align: center;
     cursor: pointer;
