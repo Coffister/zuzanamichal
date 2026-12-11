@@ -1,7 +1,7 @@
 .page {
     --t: 1; /* time scale; 0 under reduced motion */
     --ease: cubic-bezier(0.45, 0.05, 0.25, 1);
-    --ratio: calc(1140 / 1784); /* proportions of the border SVG */
+    --ratio: calc(887 / 1525); /* card proportions from the Figma design */
     --paper: #F8F5EF;
     --shadow: 0 2px 6px rgb(60 40 30 / 0.12), 0 18px 40px rgb(60 40 30 / 0.18);
 
@@ -130,7 +130,10 @@
 
 .strip {
     /* Panel width. cq units resolve against .stage, wherever --w is used. */
-    --w: min(86cqw, 480px, (100cqh - 48px) * var(--ratio));
+    /* On short screens the card gets squatter, down to the border SVG's own
+       1140:1784, before it gets narrower. The 9-slice frame takes any ratio. */
+    --w: min(92cqw, 480px, (100cqh - 48px) * 1140 / 1784);
+    --h: min(var(--w) / var(--ratio), 100cqh - 48px);
     --pad: calc((100cqw - var(--w)) / 2); /* centres a panel in the viewport */
 
     /* Reaches 48px under the heading and footer, so the panels' shadows aren't clipped. */
@@ -157,7 +160,7 @@
 
 .panel {
     width: var(--w);
-    aspect-ratio: 1140 / 1784;
+    height: var(--h);
     transform-style: preserve-3d;
     scroll-snap-align: center;
     scroll-snap-stop: always; /* one panel per swipe */
