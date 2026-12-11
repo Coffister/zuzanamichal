@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import check from "@/assets/check.svg";
+import flower from "@/assets/flower.webp";
 import { newGuest, type Rsvp } from "@/features/rsvp/types";
 import styles from "./Page.module.css";
 
@@ -14,11 +16,12 @@ interface Props {
 
 // Page 2: who is coming. Steps open one after another and close smoothly:
 // name → prídem / neprídem → companion? → companion names → next.
+// Layout: Figma frame "Účasť".
 export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Props) {
     // null = not answered yet; kept here because "no" leaves no trace in the data.
     const [withCompanion, setWithCompanion] = useState<boolean | null>(rsvp.guests.length > 1 || null);
-    // The companion name being typed; null = no open input. ✓ moves it into the list.
-    const [draft, setDraft] = useState<string | null>(null);
+    // The companion name being typed; ✓ (or Enter) moves it into the list below.
+    const [draft, setDraft] = useState("");
 
     const [me, ...companions] = rsvp.guests;
     const nameDone = me.name.trim().length >= 2;
@@ -33,7 +36,7 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
     const askAttending = nameDone && nameSettled;
 
     const coming = askAttending && rsvp.attending === true;
-    const companionsDone = withCompanion === false || (withCompanion && companions.length > 0 && draft === null);
+    const companionsDone = withCompanion === false || (withCompanion === true && (companions.length > 0 || !!draft.trim()));
 
     const dropCompanions = () => setRsvp((r) => ({ ...r, guests: r.guests.slice(0, 1) }));
 
@@ -41,23 +44,23 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
         setRsvp((r) => ({ ...r, attending: yes }));
         if (yes) return;
         setWithCompanion(null);
-        setDraft(null);
+        setDraft("");
         dropCompanions();
         onDecline();
     };
 
     const chooseCompanion = (yes: boolean) => {
         setWithCompanion(yes);
-        if (yes) return setDraft(companions.length ? null : "");
-        setDraft(null);
+        if (yes) return;
+        setDraft("");
         dropCompanions();
     };
 
     const confirmDraft = () => {
-        const name = draft?.trim();
+        const name = draft.trim();
         if (!name) return;
         setRsvp((r) => ({ ...r, guests: [...r.guests, { ...newGuest(), name }] }));
-        setDraft(null);
+        setDraft("");
     };
 
     const removeCompanion = (index: number) =>
@@ -70,13 +73,15 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
     };
 
     return (
-        <div className={styles.page}>
+        <div className={`${styles.page} ${styles.compact}`}>
             <header className={styles.header}>
                 <h2 className={styles.title}>Kto bude pri tom?</h2>
                 <p className={styles.subtitle}>Napíšte nám, kto s nami príde osláviť náš veľký deň.</p>
+                <img className={styles.ornament} src={flower} alt="" />
             </header>
 
-            <form className={styles.form} onSubmit={(e) => (e.preventDefault(), onNext())}>
+            {/* A name typed but not yet ✓-ed still counts on "Ďalej". */}
+            <form className={styles.form} onSubmit={(e) => (e.preventDefault(), confirmDraft(), onNext())}>
                 <div className={styles.brushField}>
                     <input
                         required
@@ -119,42 +124,32 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
 
                 <Collapse open={coming && withCompanion === true}>
                     <div className={styles.field}>
-                        <span>Pridať sprievod</span>
+                        <label htmlFor="companion">Môj sprievod je...</label>
+                        <div className={styles.row}>
+                            <input
+                                id="companion"
+                                placeholder="Meno a priezvisko"
+                                value={draft}
+                                onChange={(e) => setDraft(e.target.value)}
+                                onKeyDown={onDraftKey}
+                            />
+                            <button type="button" className={styles.confirm} aria-label="Pridať" disabled={!draft.trim()} onClick={confirmDraft}>
+                                <img src={check} alt="" />
+                            </button>
+                        </div>
+                    </div>
+                    {companions.length > 0 && (
                         <ul className={styles.companions}>
                             {companions.map((c, n) => (
-                                <li key={n} className={styles.row}>
+                                <li key={n} className={`${styles.row} ${styles.reveal}`}>
                                     <span className={styles.name}>{c.name}</span>
                                     <button type="button" className={styles.remove} aria-label={`Odobrať ${c.name}`} onClick={() => removeCompanion(n + 1)}>
-                                        ×
+                                        x
                                     </button>
                                 </li>
                             ))}
-                            {draft !== null && (
-                                <li className={`${styles.row} ${styles.reveal}`}>
-                                    <input
-                                        autoFocus={companions.length > 0}
-                                        aria-label="Meno sprievodu"
-                                        value={draft}
-                                        onChange={(e) => setDraft(e.target.value)}
-                                        onKeyDown={onDraftKey}
-                                    />
-                                    <button type="button" className={styles.confirm} aria-label="Pridať" disabled={!draft.trim()} onClick={confirmDraft}>
-                                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                                            <path d="M5 12.5l4.5 4.5L19 7.5" />
-                                        </svg>
-                                    </button>
-                                    <button type="button" className={styles.remove} aria-label="Zrušiť" onClick={() => (companions.length ? setDraft(null) : chooseCompanion(false))}>
-                                        ×
-                                    </button>
-                                </li>
-                            )}
                         </ul>
-                        {draft === null && (
-                            <button type="button" className={`${styles.add} ${styles.reveal}`} onClick={() => setDraft("")}>
-                                + Pridať ďalšiu osobu
-                            </button>
-                        )}
-                    </div>
+                    )}
                 </Collapse>
 
                 <Collapse open={coming && !!companionsDone}>
@@ -166,7 +161,7 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
 
             {/* Only once they say they bring company: children have their own page. */}
             <Collapse open={coming && withCompanion === true} className={styles.footnote}>
-                <p>Ak prídu s vami aj deti, nájdete pre ne samostatný zoznam v liste „Idem s deťmi“.</p>
+                <p>Ak prídu s vami aj detičky, nájdete pre ne samostatný zoznam v liste „Idem s deťmi“.</p>
             </Collapse>
         </div>
     );

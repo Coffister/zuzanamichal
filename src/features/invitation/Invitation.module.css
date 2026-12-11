@@ -2,7 +2,7 @@
     --t: 1; /* time scale; 0 under reduced motion */
     --ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     --ratio: calc(887 / 1525); /* card proportions from the Figma design */
-    --paper: #F8F5EF;
+    --paper: #FAF7EF;
     --shadow: 0 2px 6px rgb(60 40 30 / 0.12), 0 18px 40px rgb(60 40 30 / 0.18);
 
     position: relative;
@@ -254,10 +254,14 @@
 
 /* Page content inside the frame; a long page scrolls vertically within it,
    like a taller sheet of paper, while sideways swipes still move the camera. */
+/* Measurements from the Figma frame (card 359 × 617): the frame line sits
+   13 / 14.5 px in, text starts 25 / 42 px in, and the scroll area stops 47 px
+   above the bottom, clear of the ZM seal. Scaled by --w on other screens. */
 .content {
     position: absolute;
-    inset: calc(var(--w) * 0.08);
-    padding: calc(var(--w) * 0.06) calc(var(--w) * 0.04);
+    /* top +1px: scrolled content passes under the frame line, never over it */
+    inset: calc(var(--w) * 0.0362 + 1px) calc(var(--w) * 0.0404) calc(var(--w) * 0.13);
+    padding: calc(var(--w) * 0.0334 - 1px) calc(var(--w) * 0.0766) 56px; /* bottom: clears the fade at scroll end */
     overflow-x: hidden; /* brush and focus rings spill a little; never pan sideways */
     overflow-y: auto;
     overscroll-behavior-y: contain;
@@ -275,21 +279,21 @@
 .front::after {
     content: "";
     position: absolute;
-    left: calc(var(--w) * 0.08);
-    right: calc(var(--w) * 0.08);
+    left: calc(var(--w) * 0.0404);
+    right: calc(var(--w) * 0.0404);
     z-index: 1;
     pointer-events: none;
 }
 
 .front::before {
-    top: calc(var(--w) * 0.08);
+    top: calc(var(--w) * 0.0362 + 1px); /* just under the frame line, not over it */
     height: 16px;
     background: linear-gradient(var(--paper), transparent);
 }
 
 .front::after {
-    bottom: calc(var(--w) * 0.08);
-    height: 28px;
+    bottom: calc(var(--w) * 0.13);
+    height: 81px;
     background: linear-gradient(transparent, var(--paper));
 }
 
@@ -309,11 +313,44 @@
     display: none;
 }
 
-/* Thin red frame with scooped corners: the SVG as a 9-slice border-image,
-   so the corners keep their shape at any panel size. */
+/* Thin brown frame with scooped corners: the SVG (330 × 591 in the design) as a
+   9-slice border-image, so the corners keep their shape at any panel size. */
 .frame {
     position: absolute;
-    inset: calc(var(--w) * 0.06);
-    border: calc(var(--w) * 0.055) solid transparent;
-    border-image: url("@/assets/invitation-border.svg") 80 / calc(var(--w) * 0.055) stretch;
+    inset: calc(var(--w) * 0.0362) calc(var(--w) * 0.0404);
+    border: calc(var(--w) * 0.0724) solid transparent;
+    border-image: url("@/assets/invitation-frame.svg") 26 / calc(var(--w) * 0.0724) stretch;
+}
+
+/* ZM seal on the bottom frame line, as in Figma: a paper patch (58 × 36)
+   breaks the line; rings (75 × 50, colour-burnt into the paper) with the
+   ZM letters (48 × 32, tilted -4°) over them. */
+.seal {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--w) * 0.0056);
+    width: calc(var(--w) * 0.1616);
+    height: calc(var(--w) * 0.1003);
+    translate: -50% 0;
+    background: var(--paper);
+}
+
+.seal img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    max-width: none;
+    height: auto;
+}
+
+.seal .rings {
+    width: calc(var(--w) * 0.2096);
+    translate: -50% calc(-50% - var(--w) * 0.015);
+    mix-blend-mode: color-burn;
+}
+
+.seal .letters {
+    width: calc(var(--w) * 0.1326);
+    translate: -50% calc(-50% - var(--w) * 0.0078);
+    rotate: -4deg;
 }

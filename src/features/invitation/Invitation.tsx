@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import textmark from "@/assets/zm-textmark.svg";
 import mark from "@/assets/zm-mark.svg";
+import rings from "@/assets/rings.webp";
+import letters from "@/assets/zm-letters.svg";
 import finger from "@/assets/finger.webp";
 import { emptyRsvp, type Rsvp } from "@/features/rsvp/types";
 import AttendancePage from "./pages/AttendancePage";
@@ -167,6 +169,10 @@ function Faces({ label, front, back }: { label: string; front?: ReactNode; back?
         <>
             <section className={styles.front} aria-label={label}>
                 <div className={styles.frame} />
+                <span className={styles.seal}>
+                    <img className={styles.rings} src={rings} alt="" />
+                    <img className={styles.letters} src={letters} alt="" />
+                </span>
                 {front && <div className={styles.content}>{front}</div>}
             </section>
             <div className={styles.back} aria-hidden>

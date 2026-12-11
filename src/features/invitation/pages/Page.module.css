@@ -1,43 +1,58 @@
-/* Shared styles for the content of every invitation page. */
+/* Shared styles for the content of every invitation page.
+   Sizes and spacing follow the Figma frame "Účasť" (card 359 × 617 at 390 × 844);
+   text uses the fonts' normal line height, as Figma does. */
 
 .page {
     --accent: #7275A6; /* lavender of the textmark */
-    --accent-soft: #A5C3E8; /* sky blue of the "&" */
-    --ink: #3B2F2A;
-    --ink-muted: #6B5B52; /* ≥ 4.5:1 on the paper */
-    --line: rgb(194 94 94 / 0.35); /* the red of the frame, faded */
-    --sky: #ADC3E5; /* selected buttons, brush behind the name */
+    --sky: #A5C3E8; /* selected buttons, brush behind the name, ✓ */
+    --ink: #000;
+    --ink-muted: #636363;
+    --placeholder: #868686;
+    --field: #F9F6EF;
+    --line: rgb(117 91 71 / 0.35); /* the brown of the frame, faded */
 
     min-height: 100%; /* lets the footnote sit at the bottom of the frame */
-    letter-spacing: 0.04em;
-
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-lg); /* air between blocks: the page should breathe */
+    gap: var(--spacing-lg);
     color: var(--ink);
     font-size: 16px;
-    line-height: 1.6;
+    line-height: normal;
+    letter-spacing: 0.05em;
+}
+
+/* Form pages: spacing comes from each block, not from a uniform gap. */
+.compact {
+    gap: 0;
 }
 
 .header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
     text-align: center;
-    display: grid;
-    gap: var(--spacing-xs);
 }
 
 .title {
     font-family: var(--font-script);
     font-weight: 400;
-    font-size: 44px;
-    line-height: 1.1;
+    font-size: 48px;
+    line-height: normal;
+    letter-spacing: 0.01em;
     color: var(--accent);
+    rotate: -1deg;
 }
 
 .subtitle {
-    font-size: 16px;
-    letter-spacing: 0.06em;
+    max-width: 269px;
     color: var(--ink-muted);
-    text-wrap: balance;
+}
+
+.ornament {
+    width: 116px;
+    height: 39px;
+    margin-top: 3.5px; /* 11.5 below the subtitle, with the header gap */
 }
 
 .lead {
@@ -51,8 +66,7 @@
 
 .label {
     margin-bottom: 6px;
-    font-size: 13px; /* uppercase label, still bold and spaced */
-    font-weight: 600;
+    font-size: 13px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--accent);
@@ -67,45 +81,44 @@
 
 .field {
     display: grid;
-    gap: 10px;
+    gap: 12px;
     margin: 0;
     padding: 0;
     border: none;
     min-width: 0;
 }
 
-.field > span:first-child,
 .field legend {
     padding: 0;
-    font-size: 16px;
-}
-
-.field legend {
-    margin-bottom: 10px; /* a legend sits outside the fieldset's grid gap */
+    margin-bottom: 12px; /* a legend sits outside the fieldset's grid gap */
 }
 
 .field input,
 .field textarea {
-    min-height: 48px;
-    padding: 10px 12px;
-    border: 1px solid var(--ink-muted);
-    border-radius: 6px;
-    background: #fff;
+    min-height: 40px;
+    padding: 9px 20px;
+    border: 1px solid var(--ink);
+    border-radius: 8px;
+    background: var(--field);
     font-size: 16px; /* 16px+ stops iOS zoom on focus */
     color: var(--ink);
 }
 
-.field input:focus-visible,
-.field textarea:focus-visible {
+:is(.field, .brushField) :is(input, textarea)::placeholder {
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--placeholder);
+}
+
+:is(.field, .brushField) :is(input, textarea):focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
-    border-color: transparent;
 }
 
 .row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
 }
 
 .row input {
@@ -113,85 +126,84 @@
     min-width: 0;
 }
 
-/* Name on a sky-blue dry-brush patch (waterbrush.webp as a mask, so it takes any colour). */
+/* Name on the sky-blue brush patch: 229 × 40 field, the patch (309 × 105)
+   spilling 41 px left, 34 px above and 31 px below it. */
 .brushField {
     position: relative;
-    padding: 26px 18px;
+    display: flex;
+    justify-content: center;
+    padding: 34px 0 29px; /* 29 + the next step's 14 ≈ 12 below the patch */
+    margin-top: 2px;
 }
 
 .brushField::before {
     content: "";
     position: absolute;
-    inset: -6px -14px; /* the patch spills past the input, as in the design */
-    background: var(--sky);
-    -webkit-mask: url("@/assets/waterbrush.webp") center / 100% 100% no-repeat;
-    mask: url("@/assets/waterbrush.webp") center / 100% 100% no-repeat;
+    top: 0;
+    left: 50%;
+    width: 309px;
+    height: 105px;
+    translate: calc(-50% - 2px) 0;
+    background: url("@/assets/name-brush.svg") center / 100% 100% no-repeat;
 }
 
 .brushField input {
     position: relative;
-    width: 100%;
-    min-height: 48px;
-    padding: 10px 12px;
+    width: 229px;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 9px 20px;
     border: none;
-    border-radius: 6px;
-    background: #fff;
+    border-radius: 8px;
+    background: var(--field);
     font-size: 16px;
-    letter-spacing: 0.04em;
-    text-align: center;
     color: var(--ink);
 }
 
-.brushField input::placeholder {
-    color: var(--ink-muted);
-}
+/* ---------- Buttons ---------- */
 
-.brushField input:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-
+/* First button at its natural width, the second takes the rest, as designed. */
 .choices {
-    display: flex;
-    flex-wrap: wrap; /* the hold hint takes its own line */
-    gap: 0 10px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 8px;
 }
 
 .choices button,
 .primary,
 .secondary,
-.add,
 .remove {
     all: unset;
     box-sizing: border-box;
-    min-height: 48px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 10px 16px;
+    padding: 12px 24px;
     border-radius: 8px;
     font-size: 16px;
-    letter-spacing: 0.04em;
+    line-height: normal;
+    letter-spacing: -0.01em;
     text-align: center;
     cursor: pointer;
     transition: background-color 200ms, color 200ms, transform 150ms;
 }
 
 .choices button {
-    flex: 1 1 auto;
-    padding-inline: 12px;
     white-space: nowrap;
-    border: 1px solid var(--ink-muted);
+    border: 1px solid var(--ink);
     color: var(--ink);
 }
 
-/* Ink, not white, on the sky blue: white would be ~1.8:1, unreadable. */
+/* Black, not the design's cream, on the sky blue: cream would be ~1.7:1, unreadable outdoors. */
 .choices button[aria-pressed="true"] {
     border-color: var(--sky);
     background: var(--sky);
 }
 
 .primary {
+    display: flex;
+    width: 100%; /* a <button> shrink-wraps even as a block */
     background: var(--accent);
     color: #fff;
 }
@@ -202,39 +214,19 @@
     color: var(--accent);
 }
 
-.add {
-    align-self: flex-start;
-    padding-inline: 4px;
-    color: var(--accent);
-}
-
-.remove {
-    flex: none;
-    width: 40px;
-    padding: 0;
-    font-size: 32px;
-    color: var(--ink);
-}
-
+/* ✓ next to the companion field: the design's 65 × 40 button graphic. */
 .confirm {
     all: unset;
     flex: none;
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 6px;
-    background: var(--sky);
+    display: block;
+    width: 65px;
+    height: 40px;
     cursor: pointer;
+    transition: opacity 200ms, transform 150ms;
 }
 
-.confirm svg {
-    width: 26px;
-    fill: none;
-    stroke: #fff;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.confirm img {
+    display: block;
 }
 
 .confirm:disabled {
@@ -242,38 +234,44 @@
     cursor: default;
 }
 
-.confirm:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+/* × of an added companion, centred under the ✓. */
+.remove {
+    flex: none;
+    width: 65px;
+    min-height: 40px;
+    padding: 0;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    color: var(--ink);
 }
 
-:is(.choices button, .primary, .secondary, .add, .remove):active {
+:is(.choices button, .primary, .secondary, .remove, .confirm:enabled):active {
     transform: scale(0.97);
 }
 
-:is(.choices button, .primary, .secondary, .add, .remove):focus-visible {
+:is(.choices button, .primary, .secondary, .remove, .confirm):focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
+/* ---------- Companions ---------- */
+
 .companions {
     display: grid;
-    gap: 8px;
-    margin: 0;
+    margin: 6px 0 0; /* 40 px rows: names land 16 px under the field, as designed */
     padding: 0;
     list-style: none;
 }
 
 .name {
     flex: 1;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--line);
+    padding-left: 16px;
+    letter-spacing: -0.01em;
 }
 
 .footnote {
     margin-top: auto;
+    font-size: 12px;
     text-align: center;
-    letter-spacing: 0.06em;
     color: var(--accent);
     text-wrap: balance;
 }
@@ -300,7 +298,7 @@
     /* room for focus outlines and the hold fill, which overflow:hidden would clip */
     margin-inline: -4px;
     padding-inline: 4px;
-    padding-top: var(--spacing-lg); /* the step's spacing collapses with it */
+    padding-top: 14px; /* the step's spacing collapses with it */
     opacity: 0;
     transform: translateY(8px);
     transition: opacity 200ms, transform 200ms;
@@ -312,8 +310,12 @@
     transition: opacity 350ms 150ms, transform 450ms var(--ease-out) 150ms;
 }
 
+.footnote > div {
+    padding-top: var(--spacing-lg);
+}
+
 .holdHint {
-    flex-basis: 100%;
+    grid-column: 1 / -1;
     text-align: center;
     color: var(--ink-muted);
 }
