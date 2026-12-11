@@ -10,6 +10,15 @@ import FoodPage from "./pages/FoodPage";
 import WeddingPage from "./pages/WeddingPage";
 import styles from "./Invitation.module.css";
 
+const LEAD = "Pozývame vás na našu svadbu";
+// Sparkles around the lead line: [left %, top %, size px, delay s, cycle s].
+const SPARKLES = [
+    [6, 18, 10, 0.9, 4.2], [14, 82, 7, 1.3, 5.1], [24, 6, 8, 1.8, 4.6], [33, 94, 6, 1.1, 5.8],
+    [45, 2, 11, 1.5, 4.9], [52, 96, 8, 2.1, 5.4], [63, 8, 7, 1.0, 5.0], [71, 90, 10, 1.7, 4.4],
+    [82, 14, 9, 1.2, 5.6], [92, 70, 7, 1.9, 4.8], [97, 34, 8, 2.3, 5.2], [2, 58, 7, 2.0, 5.9],
+    [38, 50, 6, 1.4, 6.2], [66, 46, 6, 2.2, 6.6],
+] as const;
+
 const PANELS = 6; // Svadba, Účasť, Občerstvenie, Pohoda, Deti, Súhrn (4–6 blank for now)
 const LOGO_SCALE = 1.8; // closed logo size relative to the open one
 const GAP = 16; // closed card's minimum distance from logo and footer
@@ -118,8 +127,23 @@ export default function Invitation() {
             </div>
 
             <footer className={styles.footer} aria-hidden={open}>
-                <p className={styles.lead}>
-                    <span>Pozývame vás na našu svadbu</span>
+                {/* Letters appear one by one with a soft glow, white sparkles twinkle around. */}
+                <p className={styles.lead} aria-label={LEAD}>
+                    <span aria-hidden="true">
+                        {[...LEAD].map((c, i) => (
+                            <span key={i} className={styles.char} style={{ "--c": i } as CSSProperties}>
+                                {c}
+                            </span>
+                        ))}
+                    </span>
+                    {SPARKLES.map(([x, y, size, delay, cycle], i) => (
+                        <i
+                            key={i}
+                            className={styles.sparkle}
+                            aria-hidden="true"
+                            style={{ left: `${x}%`, top: `${y}%`, "--size": `${size}px`, "--delay": `${delay}s`, "--cycle": `${cycle}s` } as CSSProperties}
+                        />
+                    ))}
                 </p>
                 {/* Visible only on keyboard focus; touch and mouse users swipe or click the card. */}
                 <button className={styles.srOnly} onClick={() => setOpen(true)} tabIndex={open ? -1 : 0}>

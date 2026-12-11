@@ -77,10 +77,71 @@
 
 /* The brush's solid core sits ~3 % above its box centre, so the text is nudged
    up to look centred; tilted slightly, as in Figma. */
-.lead span {
+.lead > span {
     display: inline-block;
     translate: 0 -4px;
     rotate: -2deg;
+}
+
+/* Fairy-tale reveal: each letter fades in from a white blur, one after another. */
+.char {
+    animation: glimmer 1100ms ease-out calc(700ms + var(--c) * 45ms) backwards;
+}
+
+@keyframes glimmer {
+    from {
+        opacity: 0;
+        filter: blur(4px);
+        text-shadow: 0 0 14px #fff, 0 0 4px #fff;
+    }
+    55% {
+        opacity: 1;
+        filter: blur(0);
+        text-shadow: 0 0 10px #fff, 0 0 2px #fff;
+    }
+}
+
+/* Tiny white four-point stars: a burst while the text appears, then an
+   occasional soft twinkle. Visible against the photo around the patch. */
+.sparkle {
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    translate: -50% -50%;
+    pointer-events: none;
+    opacity: 0;
+    animation: twinkle var(--cycle) ease-in-out var(--delay) infinite;
+}
+
+.sparkle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+.sparkle::after {
+    content: "";
+    position: absolute;
+    inset: 25%;
+    border-radius: 50%;
+    box-shadow: 0 0 calc(var(--size) * 0.8) calc(var(--size) * 0.2) rgb(255 255 255 / 0.7);
+}
+
+@keyframes twinkle {
+    0%, 40%, 100% {
+        opacity: 0;
+        scale: 0.3;
+        rotate: 0deg;
+        translate: -50% -50%;
+    }
+    20% {
+        opacity: 0.95;
+        scale: 1;
+        rotate: 45deg;
+        translate: -50% calc(-50% - 6px);
+    }
 }
 
 .lead::before {
@@ -252,7 +313,28 @@
     animation: peek 5s ease-in-out 1.8s infinite;
 }
 
+/* Page content stays hidden while closed: with the cover lifting, text from the
+   pages underneath could flicker through it (1 px apart in 3D). */
+.page:not([data-open]) .content {
+    visibility: hidden;
+}
+
+/* No touches on the pages until they have unfolded: scrolling a page's content
+   mid-animation makes Safari flatten the 3D and the opening jumps. A tap still
+   reaches the stage behind. */
+.page:not([data-ready]) .strip {
+    pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .char {
+        animation: none;
+    }
+
+    .sparkle {
+        display: none;
+    }
+
     .heading img,
     .stage,
     .footer,
