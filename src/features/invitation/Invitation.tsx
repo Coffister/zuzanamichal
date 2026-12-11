@@ -4,6 +4,7 @@ import mark from "@/assets/zm-mark.svg";
 import finger from "@/assets/finger.webp";
 import { emptyRsvp, type Rsvp } from "@/features/rsvp/types";
 import AttendancePage from "./pages/AttendancePage";
+import DeclinePage from "./pages/DeclinePage";
 import WeddingPage from "./pages/WeddingPage";
 import styles from "./Invitation.module.css";
 
@@ -102,8 +103,9 @@ export default function Invitation() {
     // Page contents by index (0 = page 1, the inside of the cover).
     const pages: ReactNode[] = [
         <WeddingPage onNext={() => goTo(2)} />,
-        <AttendancePage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(3)} />,
+        <AttendancePage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(3)} onDecline={() => goTo(PANELS)} />,
     ];
+    if (rsvp.attending === false) pages[PANELS - 1] = <DeclinePage rsvp={rsvp} setRsvp={setRsvp} />;
 
     return (
         <main

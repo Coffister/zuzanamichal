@@ -14,6 +14,11 @@ export const content = {
         time: "16:00",
         transport: "Ak nemáte ako prísť alebo sa vrátiť domov, radi vám zariadime odvoz. Stačí nám dať vedieť.",
     },
+    decline: {
+        title: "Budete nám chýbať",
+        text: "Je nám ľúto, že to nevyjde. Ak nám chcete niečo odkázať, napíšte nám pár slov.",
+        thanks: "Ďakujeme, že ste nám dali vedieť.",
+    },
 } as const;
 
 export const dateLabel = new Intl.DateTimeFormat("sk-SK", {
