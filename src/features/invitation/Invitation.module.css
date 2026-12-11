@@ -313,13 +313,18 @@
     display: none;
 }
 
-/* Thin brown frame with scooped corners: the SVG (330 × 591 in the design) as a
-   9-slice border-image, so the corners keep their shape at any panel size. */
+/* Frame box: 13 / 14.5 px inside the card (330 × 591 of 359 × 617). The 1 px
+   line is drawn on the box edge, half inside, half out. */
 .frame {
     position: absolute;
-    inset: calc(var(--w) * 0.0362) calc(var(--w) * 0.0404);
-    border: calc(var(--w) * 0.0724) solid transparent;
-    border-image: url("@/assets/invitation-frame.svg") 26 / calc(var(--w) * 0.0724) stretch;
+    top: calc(var(--w) * 0.0362);
+    left: calc(var(--w) * 0.0404);
+    width: calc(100% - var(--w) * 0.0808);
+    height: calc(100% - var(--w) * 0.0724);
+    overflow: visible;
+    fill: none;
+    stroke: #755B47;
+    stroke-width: 1;
 }
 
 /* ZM seal on the bottom frame line, as in Figma: a paper patch (58 × 36)

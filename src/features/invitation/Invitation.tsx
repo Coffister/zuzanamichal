@@ -168,7 +168,7 @@ function Faces({ label, front, back }: { label: string; front?: ReactNode; back?
     return (
         <>
             <section className={styles.front} aria-label={label}>
-                <div className={styles.frame} />
+                <Frame />
                 <span className={styles.seal}>
                     <img className={styles.rings} src={rings} alt="" />
                     <img className={styles.letters} src={letters} alt="" />
@@ -179,5 +179,18 @@ function Faces({ label, front, back }: { label: string; front?: ReactNode; back?
                 {back}
             </div>
         </>
+    );
+}
+
+// Thin brown frame with scooped corners (the Figma "Vector", 330 × 591), drawn
+// inline: as a border-image its masked SVG went missing on page 1 in Safari.
+const FRAME_PATH =
+    "M22.9063 591C22.9063 577.298 12.6508 566.19 0 566.19V24.8099C12.6508 24.8099 22.9063 13.7021 22.9063 0H307.094C307.094 13.7021 317.349 24.8099 330 24.8099V566.19C317.349 566.19 307.094 577.298 307.094 591H22.9063Z";
+
+function Frame() {
+    return (
+        <svg className={styles.frame} viewBox="0 0 330 591" preserveAspectRatio="none" aria-hidden="true">
+            <path d={FRAME_PATH} vectorEffect="non-scaling-stroke" />
+        </svg>
     );
 }
