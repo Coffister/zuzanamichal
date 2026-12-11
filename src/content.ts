@@ -9,7 +9,7 @@ export const content = {
     },
 
     wedding: {
-        title: "Svadba",
+        title: "Milí svadobčania",
         intro: [
             "Náš veľký deň sa už blíži a my sa nevieme dočkať, kedy ho oslávime spolu s vami!",
             "Pripravili sme pre vás pár informácií, aby ste si ho mohli užiť bez starostí.",
