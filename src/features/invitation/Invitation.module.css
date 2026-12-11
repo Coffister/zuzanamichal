@@ -63,14 +63,26 @@
     visibility: hidden;
 }
 
-/* Watercolour / dry-brush patch behind the text (src/assets/brush.svg). */
+/* Watercolour patch behind the text: waterbrush.webp is only an alpha shape,
+   used as a mask, so the same file paints any colour (here paper, sky blue on page 2). */
 .lead {
+    position: relative;
+    isolation: isolate;
     padding: var(--spacing-xl) var(--spacing-2xl);
-    background: url("@/assets/brush.svg") center / 100% 100% no-repeat;
     font-family: var(--font-display);
     font-size: var(--font-size-subtitle);
     text-align: center;
     text-wrap: balance;
+}
+
+.lead::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #F9F6EF;
+    -webkit-mask: url("@/assets/waterbrush.webp") center / 100% 100% no-repeat;
+    mask: url("@/assets/waterbrush.webp") center / 100% 100% no-repeat;
 }
 
 .srOnly {

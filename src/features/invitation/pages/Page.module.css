@@ -114,19 +114,19 @@
     min-width: 0;
 }
 
-/* Name on a sky-blue dry-brush patch (brush.svg used as a mask, so it takes any colour). */
+/* Name on a sky-blue dry-brush patch (waterbrush.webp as a mask, so it takes any colour). */
 .brushField {
     position: relative;
-    padding: 24px 10px;
+    padding: 26px 18px;
 }
 
 .brushField::before {
     content: "";
     position: absolute;
-    inset: 0 -8px;
+    inset: -6px -14px; /* the patch spills past the input, as in the design */
     background: var(--sky);
-    -webkit-mask: url("@/assets/brush.svg") center / 100% 100% no-repeat;
-    mask: url("@/assets/brush.svg") center / 100% 100% no-repeat;
+    -webkit-mask: url("@/assets/waterbrush.webp") center / 100% 100% no-repeat;
+    mask: url("@/assets/waterbrush.webp") center / 100% 100% no-repeat;
 }
 
 .brushField input {
