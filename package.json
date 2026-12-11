@@ -9,9 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/cormorant-garamond": "^5.3.1",
-    "@fontsource-variable/lora": "^5.3.1",
-    "@fontsource/great-vibes": "^5.3.1",
+    "@fontsource/gabriela": "^5.3.1",
+    "@fontsource/imperial-script": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,10 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-// Placeholder Google Fonts (web licence OK), self-hosted incl. latin-ext for Slovak.
-// Swap for the invitation's real fonts once taken from the source file.
-import "@fontsource-variable/cormorant-garamond";
-import "@fontsource-variable/lora";
-import "@fontsource/great-vibes";
+// The invitation's fonts (Google Fonts, web licence OK), self-hosted incl. latin-ext for Slovak.
+import "@fontsource/imperial-script";
+import "@fontsource/gabriela";
 import "./styles/reset.css";
 import "./ui/foundation/tokens.css";
 import "./styles/globals.css";

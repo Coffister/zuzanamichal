@@ -4,6 +4,8 @@ body {
     font-family: var(--font-body);
     font-size: var(--font-size-body);
     -webkit-font-smoothing: antialiased;
+    /* Both fonts ship only weight 400; no smeared fake bold. */
+    font-synthesis: none;
 }
 
 h1, h2, h3, p {

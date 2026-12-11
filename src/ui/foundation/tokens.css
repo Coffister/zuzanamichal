@@ -28,10 +28,10 @@
     --radius-md: 8px;
     --radius-pill: 999px;
 
-    /* Typography (placeholder fonts, see styles/fonts.css) */
-    --font-display: "Cormorant Garamond Variable", Georgia, serif;
-    --font-body: "Lora Variable", Georgia, serif;
-    --font-script: "Great Vibes", cursive;
+    /* Typography: headings Imperial Script, texts Gabriela (both 400 only) */
+    --font-display: "Gabriela", Georgia, serif;
+    --font-body: "Gabriela", Georgia, serif;
+    --font-script: "Imperial Script", cursive;
 
     --font-size-caption: 16px;       /* spec: nothing readable under 16px */
     --font-size-body: 18px;
