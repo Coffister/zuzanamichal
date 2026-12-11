@@ -1,3 +1,9 @@
+/* The page is one fixed screen: no rubber-band bounce of the whole page on iOS. */
+html,
+body {
+    overscroll-behavior: none;
+}
+
 body {
     background: var(--color-paper-shade);
     color: var(--color-ink);

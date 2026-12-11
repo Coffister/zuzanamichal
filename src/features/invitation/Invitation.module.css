@@ -258,6 +258,7 @@
     position: absolute;
     inset: calc(var(--w) * 0.08);
     padding: calc(var(--w) * 0.06) calc(var(--w) * 0.04);
+    overflow-x: hidden; /* brush and focus rings spill a little; never pan sideways */
     overflow-y: auto;
     overscroll-behavior-y: contain;
     scrollbar-width: none;
