@@ -393,6 +393,44 @@
     scrollbar-width: none;
 }
 
+/* Page entrance: header lines, then each block, surface one after another out of
+   a soft white haze. --d is the order; page 1 waits for the cover to swing (--lag). */
+.content > * > :not(header),
+.content header > * {
+    opacity: 0;
+}
+
+.content[data-seen] > * > :not(header),
+.content[data-seen] header > * {
+    opacity: 1;
+    animation: haze 1000ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--lag, 100ms) + var(--d, 0) * 110ms) backwards;
+}
+
+.content header > :nth-child(2) { --d: 1; }
+.content header > :nth-child(3) { --d: 2; }
+.content > * > :nth-child(2) { --d: 3; }
+.content > * > :nth-child(3) { --d: 4; }
+.content > * > :nth-child(4) { --d: 5; }
+.content > * > :nth-child(5) { --d: 6; }
+.content > * > :nth-child(6) { --d: 7; }
+.content > * > :nth-child(n + 7) { --d: 8; }
+
+@keyframes haze {
+    from {
+        opacity: 0;
+        filter: blur(6px) brightness(1.25);
+        translate: 0 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .content > * > *,
+    .content header > * {
+        opacity: 1 !important;
+        animation: none !important;
+    }
+}
+
 .content::-webkit-scrollbar {
     display: none;
 }

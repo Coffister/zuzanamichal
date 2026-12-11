@@ -92,6 +92,29 @@ export default function Invitation() {
         };
     }, [open]);
 
+    // Each page's content glimmers in the first time it's looked at: page 1 as the
+    // cover swings open, the rest once unfolded and swiped to.
+    useEffect(() => {
+        if (!open) return;
+        const all = [...mainRef.current!.querySelectorAll<HTMLElement>(`.${styles.content}`)];
+        const first = mainRef.current!.querySelector<HTMLElement>(`.${styles.cover} .${styles.content}`);
+        const rest = all.filter((el) => el !== first);
+        first?.style.setProperty("--lag", "550ms");
+        first?.setAttribute("data-seen", "");
+        if (!ready) return;
+        const io = new IntersectionObserver(
+            (entries) =>
+                entries.forEach((e) => {
+                    if (!e.isIntersecting) return;
+                    e.target.setAttribute("data-seen", "");
+                    io.unobserve(e.target);
+                }),
+            { threshold: 0.6 },
+        );
+        rest.forEach((el) => io.observe(el));
+        return () => io.disconnect();
+    }, [open, ready]);
+
     // Camera to page `n` (1-based); free swiping still works alongside.
     const goTo = (n: number) =>
         mainRef.current
