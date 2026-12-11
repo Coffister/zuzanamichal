@@ -246,11 +246,50 @@
     overflow-y: auto;
     overscroll-behavior-y: contain;
     scrollbar-width: none;
-    /* fade top and bottom edges, so text doesn't stop abruptly at the frame */
-    mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 24px), transparent);
 }
 
 .content::-webkit-scrollbar {
+    display: none;
+}
+
+/* Paper-coloured fades over the top and bottom of the content, so text doesn't
+   stop abruptly at the frame. Overlays, not mask-image: iOS Safari won't scroll
+   a masked scroller reliably. */
+.front::before,
+.front::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--w) * 0.08);
+    right: calc(var(--w) * 0.08);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.front::before {
+    top: calc(var(--w) * 0.08);
+    height: 16px;
+    background: linear-gradient(var(--paper), transparent);
+}
+
+.front::after {
+    bottom: calc(var(--w) * 0.08);
+    height: 28px;
+    background: linear-gradient(transparent, var(--paper));
+}
+
+/* Once unfolded, drop the 3D context entirely: nothing is rotated any more, and
+   iOS Safari doesn't hit-test or scroll content inside preserve-3d /
+   hidden-backface trees properly. Backs are hidden instead. */
+[data-ready] .panel {
+    transform-style: flat;
+    perspective: none;
+}
+
+[data-ready] .front {
+    backface-visibility: visible;
+}
+
+[data-ready] .back {
     display: none;
 }
 
