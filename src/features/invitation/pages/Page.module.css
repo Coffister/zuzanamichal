@@ -55,23 +55,6 @@
     margin-top: 3.5px; /* 11.5 below the subtitle, with the header gap */
 }
 
-.lead {
-    text-align: center;
-}
-
-.date {
-    font-family: var(--font-display);
-    font-size: 18px;
-}
-
-.label {
-    margin-bottom: 6px;
-    font-size: 13px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--accent);
-}
-
 /* ---------- Form ---------- */
 
 .form {
@@ -171,7 +154,6 @@
 
 .choices button,
 .primary,
-.secondary,
 .remove {
     all: unset;
     box-sizing: border-box;
@@ -208,12 +190,6 @@
     color: #fff;
 }
 
-.secondary {
-    margin-top: var(--spacing-xs);
-    border: 1px solid var(--accent);
-    color: var(--accent);
-}
-
 /* ✓ next to the companion field: the design's 65 × 40 button graphic. */
 .confirm {
     all: unset;
@@ -244,11 +220,11 @@
     color: var(--ink);
 }
 
-:is(.choices button, .primary, .secondary, .remove, .confirm:enabled):active {
+:is(.choices button, .primary, .remove, .confirm:enabled, .action):active {
     transform: scale(0.97);
 }
 
-:is(.choices button, .primary, .secondary, .remove, .confirm):focus-visible {
+:is(.choices button, .primary, .remove, .confirm, .action):focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
@@ -274,6 +250,100 @@
     text-align: center;
     color: var(--accent);
     text-wrap: balance;
+}
+
+/* ---------- Svadba (Figma frame "Svadba") ---------- */
+
+.wedding {
+    align-items: center;
+    text-align: center;
+    color: var(--ink-muted);
+}
+
+.intro {
+    display: grid;
+    gap: 21px; /* one empty line between the paragraphs */
+    max-width: 269px;
+    margin-top: 14px;
+}
+
+.wedding .ornament {
+    margin-top: 13.5px;
+}
+
+.when {
+    margin-top: 27.5px;
+}
+
+.day {
+    margin-top: 17px;
+    color: var(--accent);
+}
+
+.time {
+    margin-top: -2px;
+    font-family: "Gloock", Georgia, serif;
+    font-size: 32px;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+}
+
+.when .action {
+    margin-top: 16px; /* Gloock's line box is 3 px shorter than in Figma */
+}
+
+.where {
+    margin-top: 34px;
+}
+
+.where > p:first-child {
+    white-space: nowrap; /* one line, as designed: a few px into the side margin */
+}
+
+.venue {
+    margin-top: 31px;
+    font-size: 24px;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+}
+
+/* Sky-blue link-buttons with an icon (calendar, map). */
+.action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    margin-top: 12px;
+    padding: 8px 24px;
+    border-radius: 8px;
+    background: var(--sky);
+    color: var(--ink); /* not the design's cream: ~1.7:1 on this blue */
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    transition: transform 150ms;
+}
+
+.action img {
+    width: 24px;
+    height: 24px;
+    filter: brightness(0); /* the white icons, in the text colour */
+}
+
+.dressCode {
+    max-width: 294px;
+    margin-top: 50px;
+}
+
+/* 149 × 136 as in the design, tilted 6°; the margins make room for the tilt. */
+.dressImg {
+    width: 149px;
+    height: 136px;
+    margin-block: 28px 7px;
+    rotate: 6deg;
+}
+
+.wedding .primary {
+    margin-top: var(--spacing-lg);
 }
 
 /* ---------- Motion ---------- */

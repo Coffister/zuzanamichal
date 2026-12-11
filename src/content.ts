@@ -1,18 +1,24 @@
 // PLACEHOLDER content. Zuzana & Michal will send the final texts; only this file changes.
 export const content = {
-    date: "2027-06-12T16:00:00+02:00",
+    date: "2027-07-24T16:00:00+02:00",
+    end: "2027-07-25T02:00:00+02:00", // only for the calendar entry; placeholder
 
     venue: {
-        name: "Statok pri jazere",
-        address: "Lúčna 12, 900 01 Modra",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Modra",
+        name: "Vinum Vivo Nevidzany",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Vinum+Vivo+Nevidzany",
     },
 
     wedding: {
         title: "Svadba",
-        intro: "Bude to neformálna, priateľská svadba. Žiadne prísne pravidlá, len dobrí ľudia, jedlo a tanec. Oblečte sa tak, aby vám bolo pohodlne.",
-        time: "16:00",
-        transport: "Ak nemáte ako prísť alebo sa vrátiť domov, radi vám zariadime odvoz. Stačí nám dať vedieť.",
+        intro: [
+            "Náš veľký deň sa už blíži a my sa nevieme dočkať, kedy ho oslávime spolu s vami!",
+            "Pripravili sme pre vás pár informácií, aby ste si ho mohli užiť bez starostí.",
+        ],
+        whenIntro: "Tento jedinečný moment bude",
+        day: "v sobotu, 24.7.2027",
+        time: "od 16:00",
+        venueIntro: "v krásnych vinárskych priestoroch",
+        dressCode: "Nejdeme sa hrať na formality a tento deň si chceme užiť, preto sa oblečte pohodlne, športovo-elegantne.",
     },
     decline: {
         title: "Budete nám chýbať",
@@ -20,10 +26,3 @@ export const content = {
         thanks: "Ďakujeme, že ste nám dali vedieť.",
     },
 } as const;
-
-export const dateLabel = new Intl.DateTimeFormat("sk-SK", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-}).format(new Date(content.date));
