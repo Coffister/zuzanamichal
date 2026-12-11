@@ -164,8 +164,8 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
                 </Collapse>
             </form>
 
-            {/* Children have their own page; no need to mention them to someone coming alone. */}
-            <Collapse open={coming && withCompanion !== false} className={styles.footnote}>
+            {/* Only once they say they bring company: children have their own page. */}
+            <Collapse open={coming && withCompanion === true} className={styles.footnote}>
                 <p>Ak prídu s vami aj deti, nájdete pre ne samostatný zoznam v liste „Idem s deťmi“.</p>
             </Collapse>
         </div>
