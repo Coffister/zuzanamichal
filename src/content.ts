@@ -20,17 +20,18 @@ export const content = {
         venueIntro: "v krásnych vinárskych priestoroch",
         dressCode: "Nejdeme sa hrať na formality a tento deň si chceme užiť, preto sa oblečte pohodlne, športovo-elegantne.",
     },
-    // PLACEHOLDER until the couple sends the menu.
     food: {
         title: "Občerstvenie",
-        intro: "Hladní ani smädní neodídete. Tešiť sa môžete na:",
+        intro: "Kuchári budú všetko pripravovať a servírovať priamo pred vami. Tešiť sa môžete na:",
         // icon: an image from src/assets (import it here); without one a placeholder circle shows
+        // wide: spans both columns (the highlight)
         menu: [
-            { label: "Slávnostná večera" },
-            { label: "Sladký stôl a torta" },
-            { label: "Polnočné občerstvenie" },
-            { label: "Víno z vinárstva" },
-        ] as { label: string; icon?: string }[],
+            { label: "Cestoviny", detail: "4 druhy cestovín a 4 omáčky" },
+            { label: "Tradičná kuchyňa", detail: "rezne, steaky, mäso, zemiaky, ryža a grilovaná zelenina" },
+            { label: "Street food", detail: "mini burgery, wrapy, hot dogy a hranolky" },
+            { label: "Šaláty", detail: "10 šalátov s dresingami" },
+            { label: "Vlastná pizza", detail: "upečte si ju sami v peci na drevo", wide: true },
+        ] as { label: string; detail: string; icon?: string; wide?: boolean }[],
         question: "Má niekto z vás obmedzenia v strave?",
         privacy: "Údaje o strave použijeme len na prípravu jedla a po svadbe ich vymažeme.",
     },

@@ -55,10 +55,11 @@ export default function FoodPage({ rsvp, setRsvp, onNext }: Props) {
 
             <p className={styles.intro}>{food.intro}</p>
             <ul className={styles.menu}>
-                {food.menu.map(({ label, icon }) => (
-                    <li key={label}>
+                {food.menu.map(({ label, detail, icon, wide }) => (
+                    <li key={label} className={wide ? styles.wide : undefined}>
                         {icon ? <img src={icon} alt="" /> : <span className={styles.iconSlot} aria-hidden="true" />}
                         {label}
+                        <small>{detail}</small>
                     </li>
                 ))}
             </ul>
