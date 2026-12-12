@@ -85,7 +85,7 @@
 
 /* Fairy-tale reveal: each letter fades in from a white blur, one after another. */
 .char {
-    animation: glimmer 1100ms ease-out calc(700ms + var(--c) * 45ms) backwards;
+    animation: glimmer 700ms ease-out calc(400ms + var(--c) * 22ms) backwards;
 }
 
 @keyframes glimmer {
@@ -383,11 +383,11 @@
     position: absolute;
     right: 10%;
     bottom: 12%;
-    width: 21%;
+    width: 28%;
     height: auto;
     opacity: 0;
     pointer-events: none;
-    animation: swipe 3.6s ease-in-out 2.6s infinite;
+    animation: swipe 3.6s ease-in-out 1.8s infinite;
 }
 
 @keyframes swipe {

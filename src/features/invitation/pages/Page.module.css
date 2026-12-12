@@ -37,7 +37,7 @@
 .title {
     font-family: var(--font-script);
     font-weight: 400;
-    font-size: 48px;
+    font-size: min(48px, var(--w) * 0.1337); /* 48px on the 359px Figma card, scaled with it: titles keep their line breaks */
     line-height: 0.9; /* the script's "normal" spreads wrapped lines far apart */
     text-wrap: balance;
     letter-spacing: 0.01em;
