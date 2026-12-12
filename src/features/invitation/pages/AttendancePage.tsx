@@ -154,13 +154,13 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
                         </ul>
                     )}
                 </Collapse>
-                <NextButton type="submit" show={coming && !!companionsDone}>
-                    Ďalej
-                </NextButton>
                 {/* Only once they say they bring company: children have their own page. */}
                 <Collapse open={coming && withCompanion === true} className={styles.footnote} reveal={false}>
                     <p>Ak prídu s vami aj detičky, nájdete pre ne samostatný zoznam v liste „Idem s deťmi“.</p>
                 </Collapse>
+                <NextButton type="submit" show={coming && !!companionsDone}>
+                    Ďalej
+                </NextButton>
             </form>
         </div>
     );

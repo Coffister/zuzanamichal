@@ -99,12 +99,12 @@ export default function DietPage({ rsvp, setRsvp, onNext }: Props) {
                         ))}
                     </div>
                 </Collapse>
-                <NextButton type="submit" show={done}>
-                    Ďalej
-                </NextButton>
                 <Collapse open={restricted === true} className={styles.footnote} reveal={false}>
                     <p>{diet.privacy}</p>
                 </Collapse>
+                <NextButton type="submit" show={done}>
+                    Ďalej
+                </NextButton>
             </form>
         </div>
     );

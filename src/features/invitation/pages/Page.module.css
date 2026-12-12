@@ -221,18 +221,6 @@
     flex: 1;
 }
 
-/* A form's footnote sits just above the button, under the spring. */
-.form > .footnote {
-    order: 1;
-}
-
-.form > .footnote .collapseBody {
-    padding-bottom: 12px;
-}
-
-.form > .next {
-    order: 2;
-}
 
 .next {
     position: sticky;
@@ -320,7 +308,6 @@
 }
 
 .footnote {
-    margin-top: auto;
     font-size: 12px;
     text-align: center;
     color: var(--accent);
