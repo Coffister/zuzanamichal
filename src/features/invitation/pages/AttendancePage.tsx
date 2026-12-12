@@ -154,12 +154,9 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
                         </ul>
                     )}
                 </Collapse>
-
-                <Collapse open={coming && !!companionsDone}>
-                    <NextButton type="submit">
-                        Ďalej
-                    </NextButton>
-                </Collapse>
+                <NextButton type="submit" show={coming && !!companionsDone}>
+                    Ďalej
+                </NextButton>
             </form>
 
             {/* Only once they say they bring company: children have their own page. */}

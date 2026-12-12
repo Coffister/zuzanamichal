@@ -184,15 +184,16 @@
 }
 
 /* Smaller toggles that wrap, several can be on (diets). */
+/* Equal columns, two where they fit, one otherwise: no ragged rows. */
 .chips {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 118px), 1fr));
     gap: 8px;
 }
 
 .chips button {
     min-height: 40px;
-    padding: 8px 16px;
+    padding: 8px;
     border: 1px solid var(--ink);
     color: var(--ink);
 }
@@ -210,45 +211,44 @@
     color: #fff;
 }
 
-/* Continue button: invisible until scrolled to (NextButton), then pops up from
-   below. z-index lifts it over the paper fade at the bottom of the card. */
-.next {
-    position: relative;
-    z-index: 2;
-}
-
-/* Always at the bottom of the card, even under short content (min space = the page gap).
-   In a form the form grows and the button's step sinks to its end. */
-.page > .next,
-.page > .form > .next,
-.page > .form > .collapse:has(.next) {
-    margin-top: auto;
+/* Continue button (NextButton): sticks to the bottom of the card, over the paper
+   fade (z-index); hidden until its page says so, then pops up from below. */
+.endMark {
+    flex: 1 0 var(--spacing-lg); /* spring: the button sinks to the bottom under short content */
 }
 
 .page > .form {
     flex: 1;
 }
 
-.primary.next:not([data-shown]) {
+.next {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    transition: opacity 300ms, translate 500ms var(--ease-out), scale 500ms var(--ease-out);
+}
+
+.page .primary.next {
+    animation: none; /* not part of the page's entrance stagger */
+}
+
+/* Paper below the stuck button down to the content's edge (padding 56px), so
+   content scrolling under it doesn't show through above the frame. A shadow,
+   not a pseudo-element: that would paint over the button's own background. */
+.page .primary.next[data-shown] {
+    box-shadow: 0 36px 0 20px var(--paper, #FAF7EF);
+}
+
+.page .primary.next:not([data-shown]) {
     opacity: 0;
+    translate: 0 28px;
+    scale: 0.94;
     pointer-events: none;
 }
 
-.primary.next[data-shown] {
-    animation: pop 650ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
-}
-
-@keyframes pop {
-    from {
-        opacity: 0;
-        translate: 0 28px;
-        scale: 0.94;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .primary.next[data-shown] {
-        animation: none;
+    .next {
+        transition: none;
     }
 }
 
@@ -402,10 +402,6 @@
     height: 136px;
     margin-block: 28px 7px;
     rotate: 6deg;
-}
-
-.wedding .primary {
-    margin-top: var(--spacing-lg);
 }
 
 /* ---------- Občerstvenie (no Figma yet: Svadba's header + Účasť's form) ---------- */

@@ -1,18 +1,26 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes } from "react";
 import styles from "./Page.module.css";
 
-// The page's continue button: hidden until scrolled fully into view (the end of
-// the page), then it pops up from below, once.
-export default function NextButton({ className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
-    const ref = useRef<HTMLButtonElement>(null);
-    const [shown, setShown] = useState(false);
+// The page's continue button, pinned to the bottom of the card. It pops up when
+// `show` turns true (form pages: once filled in), or without `show`, once the
+// page is scrolled to its end. The span before it is a spring that pushes it to
+// the bottom under short content, and the mark the scroll check watches.
+export default function NextButton({ show, className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { show?: boolean }) {
+    const end = useRef<HTMLSpanElement>(null);
+    const [reached, setReached] = useState(false);
 
     useEffect(() => {
-        // Ratio, not isIntersecting: a button clipped by a closed Collapse "intersects" at ratio 0.
-        const io = new IntersectionObserver(([e]) => e.intersectionRatio >= 0.9 && setShown(true), { threshold: 0.9 });
-        io.observe(ref.current!);
+        if (show !== undefined) return;
+        const io = new IntersectionObserver(([e]) => e.intersectionRatio >= 0.9 && setReached(true), { threshold: 0.9 });
+        io.observe(end.current!);
         return () => io.disconnect();
-    }, []);
+    }, [show]);
 
-    return <button ref={ref} className={`${styles.primary} ${styles.next} ${className}`} data-shown={shown || undefined} {...props} />;
+    const shown = show ?? reached;
+    return (
+        <>
+            <span ref={end} className={styles.endMark} aria-hidden="true" />
+            <button className={`${styles.primary} ${styles.next} ${className}`} data-shown={shown || undefined} inert={!shown} {...props} />
+        </>
+    );
 }

@@ -28,7 +28,7 @@ export default function DeclinePage({ rsvp, setRsvp }: Props) {
                         <span>Odkaz pre nás (nepovinné)</span>
                         <textarea rows={4} value={rsvp.message} onChange={(e) => setRsvp((r) => ({ ...r, message: e.target.value }))} />
                     </label>
-                    <NextButton type="submit">
+                    <NextButton type="submit" show>
                         Odoslať
                     </NextButton>
                 </form>

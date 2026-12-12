@@ -44,6 +44,15 @@ export const content = {
         question: "Má niekto z vás obmedzenia v strave?",
         privacy: "Údaje o strave použijeme len na prípravu jedla a po svadbe ich vymažeme.",
     },
+    // PLACEHOLDER pages until their content is decided.
+    comfort: {
+        title: "Pohoda",
+        text: "Ubytovanie, odvoz a všetko, čo vám deň uľahčí, sem čoskoro doplníme.",
+    },
+    kids: {
+        title: "Idem s deťmi",
+        text: "Tu nám čoskoro napíšete mená a vek detí, aby sme pre ne pripravili jedlo aj zábavu.",
+    },
     decline: {
         title: "Budete nám chýbať",
         text: "Je nám ľúto, že to nevyjde. Ak nám chcete niečo odkázať, napíšte nám pár slov.",

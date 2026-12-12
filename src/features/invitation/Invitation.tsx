@@ -3,11 +3,13 @@ import textmark from "@/assets/zm-textmark.svg";
 import mark from "@/assets/zm-mark.svg";
 import rings from "@/assets/rings.webp";
 import letters from "@/assets/zm-letters.svg";
+import { content } from "@/content";
 import { emptyRsvp, type Rsvp } from "@/features/rsvp/types";
 import AttendancePage from "./pages/AttendancePage";
 import DeclinePage from "./pages/DeclinePage";
 import DietPage from "./pages/DietPage";
 import FoodPage from "./pages/FoodPage";
+import PlaceholderPage from "./pages/PlaceholderPage";
 import WeddingPage from "./pages/WeddingPage";
 import styles from "./Invitation.module.css";
 
@@ -20,7 +22,7 @@ const SPARKLES = [
     [38, 50, 6, 1.4, 6.2], [66, 46, 6, 2.2, 6.6],
 ] as const;
 
-const PANELS = 7; // Svadba, Účasť, Občerstvenie, Stravovanie, Pohoda, Deti, Súhrn (5–7 blank for now)
+const PANELS = 7; // Svadba, Účasť, Občerstvenie, Stravovanie, Pohoda, Deti, Súhrn (7 blank for now)
 const LOGO_SCALE = 1.8; // closed logo size relative to the open one
 const GAP = 16; // closed card's minimum distance from logo and footer
 
@@ -127,6 +129,8 @@ export default function Invitation() {
         <AttendancePage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(3)} onDecline={() => goTo(PANELS)} />,
         <FoodPage onNext={() => goTo(4)} />,
         <DietPage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(5)} />,
+        <PlaceholderPage {...content.comfort} onNext={() => goTo(6)} />,
+        <PlaceholderPage {...content.kids} onNext={() => goTo(7)} />,
     ];
     if (rsvp.attending === false) pages[PANELS - 1] = <DeclinePage rsvp={rsvp} setRsvp={setRsvp} />;
 
