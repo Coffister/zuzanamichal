@@ -641,3 +641,132 @@ select.note:has(option[value=""]:checked) {
 
     /* The hold fill stays: it is a progress indicator, not decoration. */
 }
+
+/* ---------- Súhrn ---------- */
+
+/* Label, value, and a quiet "Upraviť" back to that page; rows split by a faint rule. */
+.summary {
+    align-self: stretch;
+    margin: 20px 0 0;
+    text-align: left;
+}
+
+.summary > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+}
+
+.summary > div:last-child {
+    border-bottom: 1px solid var(--line);
+}
+
+.summary dt {
+    font-size: 13px;
+    color: var(--ink-muted);
+}
+
+.summary dd {
+    grid-column: 1;
+    margin: 0;
+}
+
+.edit {
+    all: unset;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    padding: 8px 0 8px 8px;
+    font-size: 13px;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.edit:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.consent {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: start;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--ink-muted);
+}
+
+.consent input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+/* Signature: a line, and the name written onto it left to right when signed. */
+.signature {
+    position: relative;
+    margin: 12px 0 0;
+    padding: 0 8px 2px;
+    min-height: 56px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-script);
+    font-size: 40px;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    text-align: center;
+    color: var(--accent);
+}
+
+.signature::after {
+    content: "podpis";
+    position: absolute;
+    left: 0;
+    bottom: -18px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: var(--placeholder);
+}
+
+.signature span {
+    display: inline-block;
+    rotate: -3deg;
+    clip-path: inset(0 100% 0 0);
+}
+
+.signature[data-signed] span {
+    clip-path: inset(0 -10% 0 -10%);
+    transition: clip-path 1.6s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+/* The thank-you opens after the pen is done. */
+.thanks {
+    margin-top: 12px;
+    text-align: center;
+}
+
+.thanks[data-open] {
+    transition-delay: 1.6s;
+}
+
+.thanks[data-open] > div {
+    transition-delay: 1.7s;
+}
+
+.thanks .collapseBody {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .signature[data-signed] span {
+        transition: none;
+    }
+}

@@ -11,6 +11,7 @@ import DeclinePage from "./pages/DeclinePage";
 import DietPage from "./pages/DietPage";
 import FoodPage from "./pages/FoodPage";
 import KidsPage from "./pages/KidsPage";
+import SummaryPage from "./pages/SummaryPage";
 import WeddingPage from "./pages/WeddingPage";
 import styles from "./Invitation.module.css";
 
@@ -23,7 +24,7 @@ const SPARKLES = [
     [38, 50, 6, 1.4, 6.2], [66, 46, 6, 2.2, 6.6],
 ] as const;
 
-const PANELS = 7; // Svadba, Účasť, Občerstvenie, Stravovanie, Pohoda, Deti, Súhrn (7 blank for now)
+const PANELS = 7; // Svadba, Účasť, Občerstvenie, Stravovanie, Pohoda, Deti, Súhrn / odmietnutie
 const LOGO_SCALE = 1.8; // closed logo size relative to the open one
 const GAP = 16; // closed card's minimum distance from logo and footer
 
@@ -138,7 +139,8 @@ export default function Invitation() {
         <ComfortPage onNext={() => goTo(6)} />,
         <KidsPage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(7)} />,
     ];
-    if (rsvp.attending === false) pages[PANELS - 1] = <DeclinePage rsvp={rsvp} setRsvp={setRsvp} />;
+    pages[PANELS - 1] =
+        rsvp.attending === false ? <DeclinePage rsvp={rsvp} setRsvp={setRsvp} /> : <SummaryPage rsvp={rsvp} setRsvp={setRsvp} goTo={goTo} />;
 
     return (
         <main

@@ -15,7 +15,7 @@ interface Props {
 
 const { kids } = content;
 const AGES = Array.from({ length: 16 }, (_, n) => n); // 0 = under one
-const ageLabel = (n: number) => (n === 0 ? "do 1 roka" : `${n} ${n === 1 ? "rok" : n < 5 ? "roky" : "rokov"}`);
+export const ageLabel = (n: number) => (n === 0 ? "do 1 roka" : `${n} ${n === 1 ? "rok" : n < 5 ? "roky" : "rokov"}`);
 
 // Page 6: the kids' programme, then children without names: age and diets each.
 // Children are guests with isChild, kept after the adults.

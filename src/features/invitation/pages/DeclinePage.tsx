@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { content } from "@/content";
 import type { Rsvp } from "@/features/rsvp/types";
+import Collapse from "./Collapse";
 import NextButton from "./NextButton";
+import Signature from "./Signature";
 import styles from "./Page.module.css";
 
 interface Props {
@@ -9,30 +11,45 @@ interface Props {
     setRsvp: (update: (r: Rsvp) => Rsvp) => void;
 }
 
-// Last page for guests who answered "Neprídem": a note and send.
+const { title, text, thanks } = content.decline;
+
+// Last page for guests who answered "Neprídem": an optional note, then the name
+// signs itself and a thank-you.
 export default function DeclinePage({ rsvp, setRsvp }: Props) {
-    // ponytail: no backend yet, "sent" is local; wire to Supabase with the summary page.
+    // ponytail: no backend yet, "sent" is local; Supabase insert goes in the submit.
     const [sent, setSent] = useState(false);
-    const { title, text, thanks } = content.decline;
+    const name = rsvp.guests[0].name.trim();
+
+    const send = () => {
+        setRsvp((r) => ({ ...r, signedName: name }));
+        setSent(true);
+    };
 
     return (
-        <div className={styles.page}>
+        <div className={`${styles.page} ${styles.compact} ${styles.wedding}`}>
             <header className={styles.header}>
                 <h2 className={styles.title}>{title}</h2>
-                <p className={styles.subtitle}>{sent ? thanks : text}</p>
             </header>
+            <p className={styles.intro}>{text}</p>
 
-            {!sent && (
-                <form className={styles.form} onSubmit={(e) => (e.preventDefault(), setSent(true))}>
-                    <label className={styles.field}>
-                        <span>Odkaz pre nás (nepovinné)</span>
-                        <textarea rows={4} value={rsvp.message} onChange={(e) => setRsvp((r) => ({ ...r, message: e.target.value }))} />
-                    </label>
+            <form className={`${styles.form} ${styles.foodForm}`} onSubmit={(e) => (e.preventDefault(), send())}>
+                <label className={styles.field}>
+                    <span>Odkaz pre nás (nepovinné)</span>
+                    <textarea rows={4} readOnly={sent} value={rsvp.message} onChange={(e) => setRsvp((r) => ({ ...r, message: e.target.value }))} />
+                </label>
+
+                <Signature name={name} signed={sent} />
+
+                <Collapse open={sent} className={styles.thanks}>
+                    <p className={styles.venue}>{thanks}</p>
+                </Collapse>
+
+                {!sent && (
                     <NextButton type="submit" show>
-                        Odoslať
+                        Odoslať a podpísať
                     </NextButton>
-                </form>
-            )}
+                )}
+            </form>
         </div>
     );
 }

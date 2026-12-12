@@ -68,9 +68,17 @@ export const content = {
         question: "Prídete s deťmi?",
         why: "Vek potrebujeme kvôli animátorom a detskému menu. Mená detí netreba.",
     },
+    summary: {
+        title: "Súhrn",
+        intro: "Skontrolujte, či všetko sedí, a potvrďte to podpisom.",
+        consent: "Súhlasím, aby ste údaje o strave použili na prípravu jedla. Po svadbe ich vymažeme.",
+        confirm: "Potvrdiť a podpísať",
+        thanks: "Ďakujeme! Tešíme sa na vás.",
+        unanswered: "Najprv nám povedzte, či prídete.",
+    },
     decline: {
-        title: "Budete nám chýbať",
+        title: "Budete chýbať",
         text: "Je nám ľúto, že to nevyjde. Ak nám chcete niečo odkázať, napíšte nám pár slov.",
-        thanks: "Ďakujeme, že ste nám dali vedieť.",
+        thanks: "Ďakujeme, že ste nám dali vedieť. Budeme na vás myslieť.",
     },
 } as const;
