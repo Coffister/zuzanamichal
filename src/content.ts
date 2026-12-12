@@ -31,12 +31,12 @@ export const content = {
         intro: "Kuchári budú všetko pripravovať a servírovať priamo pred vami. Tešiť sa môžete na:",
         // wide: spans both columns (the highlight)
         menu: [
-            { label: "Cestoviny", icon: foodPasta, detail: "4 druhy cestovín a 4 omáčky" },
+            { label: "Rôzne druhy cestovín", icon: foodPasta },
             { label: "Tradičná kuchyňa", icon: foodTraditional, detail: "rezne, steaky, mäso, zemiaky, ryža a grilovaná zelenina" },
-            { label: "Street food", icon: foodStreet, detail: "mini burgery, wrapy, hot dogy a hranolky" },
-            { label: "Šaláty", icon: foodSalad, detail: "10 šalátov s dresingami" },
+            { label: "Streetfood", icon: foodStreet, detail: "mini burgery, hranolky, wrapy a hotdogy" },
+            { label: "Šaláty", icon: foodSalad, detail: "rôzne šaláty aj pre tých najnáročnejších gurmánov" },
             { label: "Vlastná pizza", icon: foodPizza, detail: "upečte si ju sami v peci na drevo", wide: true },
-        ] as { label: string; icon: string; detail: string; wide?: boolean }[],
+        ] as { label: string; icon: string; detail?: string; wide?: boolean }[],
     },
     diet: {
         title: "Stravovanie",

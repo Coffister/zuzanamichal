@@ -71,7 +71,12 @@ export default function Invitation() {
     }, []);
 
     useEffect(() => {
-        if (open && matchMedia("(prefers-reduced-motion: reduce)").matches) setReady(true);
+        if (!open) return;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setReady(true);
+        // Safety net: if the last panel's transitionend never arrives (some in-app
+        // browsers drop it), pages would stay 3D, unclipped and untouchable.
+        const t = setTimeout(() => setReady(true), 3000);
+        return () => clearTimeout(t);
     }, [open]);
 
     // Swipe sideways (or wheel / trackpad) opens it; the button covers keyboard and click.

@@ -19,7 +19,7 @@ export default function FoodPage({ onNext }: { onNext: () => void }) {
                     <li key={label} className={wide ? styles.wide : undefined}>
                         <img src={icon} alt="" />
                         {label}
-                        <small>{detail}</small>
+                        {detail && <small>{detail}</small>}
                     </li>
                 ))}
             </ul>
