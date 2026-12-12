@@ -22,11 +22,13 @@ interface Props {
 // Layout: Figma frame "Účasť".
 export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Props) {
     // null = not answered yet; kept here because "no" leaves no trace in the data.
-    const [withCompanion, setWithCompanion] = useState<boolean | null>(rsvp.guests.length > 1 || null);
+    // Guests: me, then companions, then children (KidsPage); this page touches only the adults.
+    const [me, ...others] = rsvp.guests;
+    const companions = others.filter((g) => !g.isChild);
+    const [withCompanion, setWithCompanion] = useState<boolean | null>(companions.length > 0 || null);
     // The companion name being typed; ✓ (or Enter) moves it into the list below.
     const [draft, setDraft] = useState("");
 
-    const [me, ...companions] = rsvp.guests;
     const nameDone = me.name.trim().length >= 2;
 
     // Next step appears after a pause in typing (or on leaving the field), not on the first letters.
@@ -41,14 +43,14 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
     const coming = askAttending && rsvp.attending === true;
     const companionsDone = withCompanion === false || (withCompanion === true && (companions.length > 0 || !!draft.trim()));
 
-    const dropCompanions = () => setRsvp((r) => ({ ...r, guests: r.guests.slice(0, 1) }));
+    const dropCompanions = () => setRsvp((r) => ({ ...r, guests: [r.guests[0], ...r.guests.filter((g) => g.isChild)] }));
 
     const chooseAttending = (yes: boolean) => {
         setRsvp((r) => ({ ...r, attending: yes }));
         if (yes) return;
         setWithCompanion(null);
         setDraft("");
-        dropCompanions();
+        setRsvp((r) => ({ ...r, guests: r.guests.slice(0, 1) })); // nobody comes: companions and children go
         onDecline();
     };
 
@@ -62,7 +64,7 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
     const confirmDraft = () => {
         const name = draft.trim();
         if (!name) return;
-        setRsvp((r) => ({ ...r, guests: [...r.guests, { ...newGuest(), name }] }));
+        setRsvp((r) => ({ ...r, guests: [...r.guests.filter((g) => !g.isChild), { ...newGuest(), name }, ...r.guests.filter((g) => g.isChild)] }));
         setDraft("");
     };
 

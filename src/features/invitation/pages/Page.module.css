@@ -78,6 +78,7 @@
 }
 
 .field input,
+.field select,
 .field textarea {
     min-height: 40px;
     padding: 9px 20px;
@@ -456,6 +457,83 @@
 
 .note {
     width: 100%;
+}
+
+select.note {
+    appearance: none;
+    /* chevron in the ink colour; native arrows differ per OS */
+    background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") right 16px center no-repeat;
+}
+
+select.note:invalid,
+select.note:has(option[value=""]:checked) {
+    color: var(--placeholder);
+}
+
+/* ---------- Idem s deťmi ---------- */
+
+.kidLabel {
+    flex: 1;
+}
+
+.addKid {
+    all: unset;
+    justify-self: start;
+    padding: 4px 0;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.addKid:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---------- Pohoda ---------- */
+
+/* A little programme: time, then the corner's name and one line, rows split by a faint rule. */
+.agenda {
+    align-self: stretch;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.agenda li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+}
+
+.agenda li:last-child {
+    border-bottom: 1px solid var(--line);
+}
+
+.agendaTime {
+    grid-row: span 2;
+    padding-top: 2px;
+    font-family: "Gloock", Georgia, serif;
+    font-size: 15px;
+    letter-spacing: 0;
+    color: var(--accent);
+}
+
+.agenda h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--accent);
+}
+
+.agenda p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-muted);
 }
 
 /* ---------- Motion ---------- */

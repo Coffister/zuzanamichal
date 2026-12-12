@@ -11,7 +11,11 @@ export default function NextButton({ show, className = "", ...props }: ButtonHTM
 
     useEffect(() => {
         if (show !== undefined) return;
-        const io = new IntersectionObserver(([e]) => e.intersectionRatio >= 0.9 && setReached(true), { threshold: 0.9 });
+        // Only once unfolded: mid-unfold the 3D panels sweep through the viewport.
+        const io = new IntersectionObserver(
+            ([e]) => e.intersectionRatio >= 0.9 && e.target.closest("[data-ready]") && setReached(true),
+            { threshold: 0.9 },
+        );
         io.observe(end.current!);
         return () => io.disconnect();
     }, [show]);

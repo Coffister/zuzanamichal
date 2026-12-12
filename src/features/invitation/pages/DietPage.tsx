@@ -1,8 +1,9 @@
 import { useState } from "react";
 import flower from "@/assets/flower.webp";
 import { content } from "@/content";
-import { dietLabels, type Diet, type Guest, type Rsvp } from "@/features/rsvp/types";
+import type { Guest, Rsvp } from "@/features/rsvp/types";
 import Collapse from "./Collapse";
+import DietPicker from "./DietPicker";
 import NextButton from "./NextButton";
 import styles from "./Page.module.css";
 
@@ -13,16 +14,13 @@ interface Props {
 }
 
 const { diet } = content;
-const diets = Object.keys(dietLabels) as Diet[];
 const hasRestriction = (g: Guest) => g.diets.length > 0 || g.dietNote.trim() !== "";
 
 // Page 4: diets per adult (children's are on the kids' page).
-// Steps: any restrictions? → per person: diet chips, "Iné" opens a note → next.
+// Steps: any restrictions? → per person: diet chips (DietPicker) → next.
 export default function DietPage({ rsvp, setRsvp, onNext }: Props) {
     const adults = rsvp.guests.map((g, i) => ({ g, i })).filter(({ g }) => !g.isChild);
     const [restricted, setRestricted] = useState<boolean | null>(adults.some(({ g }) => hasRestriction(g)) || null);
-    // "Iné" is open for these guest indexes (also when the note is still empty).
-    const [otherOpen, setOtherOpen] = useState<Set<number>>(() => new Set(adults.filter(({ g }) => g.dietNote).map(({ i }) => i)));
 
     const updateGuest = (index: number, patch: Partial<Guest>) =>
         setRsvp((r) => ({ ...r, guests: r.guests.map((g, i) => (i === index ? { ...g, ...patch } : g)) }));
@@ -30,20 +28,7 @@ export default function DietPage({ rsvp, setRsvp, onNext }: Props) {
     const chooseRestricted = (yes: boolean) => {
         setRestricted(yes);
         if (yes) return;
-        setOtherOpen(new Set());
         setRsvp((r) => ({ ...r, guests: r.guests.map((g) => (g.isChild ? g : { ...g, diets: [], dietNote: "" })) }));
-    };
-
-    const toggleDiet = (index: number, diet: Diet) => {
-        const current = rsvp.guests[index].diets;
-        updateGuest(index, { diets: current.includes(diet) ? current.filter((d) => d !== diet) : [...current, diet] });
-    };
-
-    const toggleOther = (index: number) => {
-        const next = new Set(otherOpen);
-        if (next.delete(index)) updateGuest(index, { dietNote: "" });
-        else next.add(index);
-        setOtherOpen(next);
     };
 
     const done = restricted === false || (restricted === true && adults.some(({ g }) => hasRestriction(g)));
@@ -76,25 +61,12 @@ export default function DietPage({ rsvp, setRsvp, onNext }: Props) {
                             <fieldset key={i} className={styles.field}>
                                 {/* One person: no need to repeat their own name. */}
                                 {adults.length > 1 && <legend>{g.name.trim() || (i === 0 ? "Vy" : `Sprievod ${i}`)}</legend>}
-                                <div className={styles.chips}>
-                                    {diets.map((d) => (
-                                        <button key={d} type="button" aria-pressed={g.diets.includes(d)} onClick={() => toggleDiet(i, d)}>
-                                            {dietLabels[d]}
-                                        </button>
-                                    ))}
-                                    <button type="button" aria-pressed={otherOpen.has(i)} onClick={() => toggleOther(i)}>
-                                        Iné
-                                    </button>
-                                </div>
-                                <Collapse open={otherOpen.has(i)}>
-                                    <input
-                                        className={styles.note}
-                                        aria-label={`Iné obmedzenie${adults.length > 1 ? `: ${g.name}` : ""}`}
-                                        placeholder="Napr. alergia na orechy"
-                                        value={g.dietNote}
-                                        onChange={(e) => updateGuest(i, { dietNote: e.target.value })}
-                                    />
-                                </Collapse>
+                                <DietPicker
+                                    key={String(restricted)}
+                                    guest={g}
+                                    label={g.name.trim() || "Vy"}
+                                    onChange={(patch) => updateGuest(i, patch)}
+                                />
                             </fieldset>
                         ))}
                     </div>

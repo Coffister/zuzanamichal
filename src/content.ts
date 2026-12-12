@@ -44,14 +44,29 @@ export const content = {
         question: "Má niekto z vás obmedzenia v strave?",
         privacy: "Údaje o strave použijeme len na prípravu jedla a po svadbe ich vymažeme.",
     },
-    // PLACEHOLDER pages until their content is decided.
+    // PLACEHOLDER: activities, times and texts are a draft until the couple confirms them.
     comfort: {
         title: "Pohoda",
-        text: "Ubytovanie, odvoz a všetko, čo vám deň uľahčí, sem čoskoro doplníme.",
+        intro: "Okrem tanca sme pre vás pripravili pár kútikov na zábavu aj oddych.",
+        activities: [
+            { time: "od 19:00", title: "Svadobné kasíno", text: "Ruleta a blackjack o žetóny. Hrá sa len pre radosť." },
+            { time: "od 19:00", title: "Pánsky kútik", text: "Ochutnávka whisky a rumu, cigary na terase." },
+            { time: "od 19:00", title: "Dámsky kútik", text: "Prosecco, glitter bar a rýchla oprava účesu či líčenia." },
+            { time: "od 20:00", title: "Fotokútik", text: "Rekvizity a okamžité fotky, ktoré si odnesiete domov." },
+        ],
     },
+    // PLACEHOLDER: the kids' programme is a draft until the couple confirms it.
     kids: {
         title: "Idem s deťmi",
-        text: "Tu nám čoskoro napíšete mená a vek detí, aby sme pre ne pripravili jedlo aj zábavu.",
+        intro: "Aj najmenší si svadbu užijú. Kým sa vy bavíte, o deti sa postarajú animátori.",
+        activities: [
+            { label: "Animátori", detail: "hry a program celé popoludnie" },
+            { label: "Maskoti", detail: "rozprávkové postavičky na fotky aj objatie" },
+            { label: "Skákací hrad", detail: "pre malých aj trochu väčších" },
+            { label: "Maľovanie na tvár", detail: "motýle, tigre aj superhrdinovia" },
+        ],
+        question: "Prídete s deťmi?",
+        why: "Vek potrebujeme kvôli animátorom a detskému menu. Mená detí netreba.",
     },
     decline: {
         title: "Budete nám chýbať",

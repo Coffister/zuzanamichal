@@ -4,13 +4,13 @@ import mark from "@/assets/zm-mark.svg";
 import finger from "@/assets/finger.webp";
 import rings from "@/assets/rings.webp";
 import letters from "@/assets/zm-letters.svg";
-import { content } from "@/content";
 import { emptyRsvp, type Rsvp } from "@/features/rsvp/types";
 import AttendancePage from "./pages/AttendancePage";
+import ComfortPage from "./pages/ComfortPage";
 import DeclinePage from "./pages/DeclinePage";
 import DietPage from "./pages/DietPage";
 import FoodPage from "./pages/FoodPage";
-import PlaceholderPage from "./pages/PlaceholderPage";
+import KidsPage from "./pages/KidsPage";
 import WeddingPage from "./pages/WeddingPage";
 import styles from "./Invitation.module.css";
 
@@ -135,8 +135,8 @@ export default function Invitation() {
         <AttendancePage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(3)} onDecline={() => goTo(PANELS)} />,
         <FoodPage onNext={() => goTo(4)} />,
         <DietPage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(5)} />,
-        <PlaceholderPage {...content.comfort} onNext={() => goTo(6)} />,
-        <PlaceholderPage {...content.kids} onNext={() => goTo(7)} />,
+        <ComfortPage onNext={() => goTo(6)} />,
+        <KidsPage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(7)} />,
     ];
     if (rsvp.attending === false) pages[PANELS - 1] = <DeclinePage rsvp={rsvp} setRsvp={setRsvp} />;
 
