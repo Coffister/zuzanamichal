@@ -393,17 +393,10 @@
     grid-column: 1 / -1;
 }
 
-.menu img,
-.iconSlot {
+.menu img {
     width: 64px;
     height: 64px;
     object-fit: contain;
-}
-
-/* Until the icons exist: a faint sky circle holds their place. */
-.iconSlot {
-    border: 1.5px dashed var(--sky);
-    border-radius: 50%;
 }
 
 .foodForm {

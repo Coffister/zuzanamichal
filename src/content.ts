@@ -1,3 +1,9 @@
+
+import foodPasta from "@/assets/food-pasta.webp";
+import foodPizza from "@/assets/food-pizza.webp";
+import foodSalad from "@/assets/food-salad.webp";
+import foodStreet from "@/assets/food-street.webp";
+import foodTraditional from "@/assets/food-traditional.webp";
 // PLACEHOLDER content. Zuzana & Michal will send the final texts; only this file changes.
 export const content = {
     date: "2027-07-24T16:00:00+02:00",
@@ -23,15 +29,14 @@ export const content = {
     food: {
         title: "Občerstvenie",
         intro: "Kuchári budú všetko pripravovať a servírovať priamo pred vami. Tešiť sa môžete na:",
-        // icon: an image from src/assets (import it here); without one a placeholder circle shows
         // wide: spans both columns (the highlight)
         menu: [
-            { label: "Cestoviny", detail: "4 druhy cestovín a 4 omáčky" },
-            { label: "Tradičná kuchyňa", detail: "rezne, steaky, mäso, zemiaky, ryža a grilovaná zelenina" },
-            { label: "Street food", detail: "mini burgery, wrapy, hot dogy a hranolky" },
-            { label: "Šaláty", detail: "10 šalátov s dresingami" },
-            { label: "Vlastná pizza", detail: "upečte si ju sami v peci na drevo", wide: true },
-        ] as { label: string; detail: string; icon?: string; wide?: boolean }[],
+            { label: "Cestoviny", icon: foodPasta, detail: "4 druhy cestovín a 4 omáčky" },
+            { label: "Tradičná kuchyňa", icon: foodTraditional, detail: "rezne, steaky, mäso, zemiaky, ryža a grilovaná zelenina" },
+            { label: "Street food", icon: foodStreet, detail: "mini burgery, wrapy, hot dogy a hranolky" },
+            { label: "Šaláty", icon: foodSalad, detail: "10 šalátov s dresingami" },
+            { label: "Vlastná pizza", icon: foodPizza, detail: "upečte si ju sami v peci na drevo", wide: true },
+        ] as { label: string; icon: string; detail: string; wide?: boolean }[],
     },
     diet: {
         title: "Stravovanie",
