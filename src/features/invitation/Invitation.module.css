@@ -377,6 +377,34 @@
     height: auto;
 }
 
+/* Finger on the closed card: every few seconds it touches the paper and swipes
+   left, the way the invitation opens. */
+.finger {
+    position: absolute;
+    right: 10%;
+    bottom: 12%;
+    width: 21%;
+    height: auto;
+    opacity: 0;
+    pointer-events: none;
+    animation: swipe 3.6s ease-in-out 2.6s infinite;
+}
+
+@keyframes swipe {
+    0% { opacity: 0; translate: 10% 15%; scale: 1; }
+    12% { opacity: 1; translate: 0 0; scale: 1; }
+    22% { scale: 0.9; }
+    50% { opacity: 1; translate: -170% -6%; scale: 0.9; rotate: -8deg; }
+    62%, 100% { opacity: 0; translate: -195% -6%; scale: 1; rotate: -8deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .finger {
+        animation: none;
+        opacity: 1;
+    }
+}
+
 /* Page content inside the frame; a long page scrolls vertically within it,
    like a taller sheet of paper, while sideways swipes still move the camera. */
 /* Measurements from the Figma frame (card 359 × 617): the frame line sits
@@ -386,7 +414,7 @@
     position: absolute;
     /* top +1px: scrolled content passes under the frame line, never over it */
     inset: calc(var(--w) * 0.0362 + 1px) calc(var(--w) * 0.0404) calc(var(--w) * 0.13);
-    padding: calc(var(--w) * 0.0334 - 1px) calc(var(--w) * 0.0766) 56px; /* bottom: clears the fade at scroll end */
+    padding: calc(var(--w) * 0.0334 - 1px) calc(var(--w) * 0.0766) 16px; /* bottom: where the continue button sits */
     overflow-x: hidden; /* brush and focus rings spill a little; never pan sideways */
     overflow-y: auto;
     overscroll-behavior-y: contain;

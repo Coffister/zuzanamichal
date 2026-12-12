@@ -221,6 +221,19 @@
     flex: 1;
 }
 
+/* A form's footnote sits just above the button, under the spring. */
+.form > .footnote {
+    order: 1;
+}
+
+.form > .footnote .collapseBody {
+    padding-bottom: 12px;
+}
+
+.form > .next {
+    order: 2;
+}
+
 .next {
     position: sticky;
     bottom: 0;
@@ -232,11 +245,11 @@
     animation: none; /* not part of the page's entrance stagger */
 }
 
-/* Paper below the stuck button down to the content's edge (padding 56px), so
+/* Paper below the stuck button down to the content's edge (padding 16px), so
    content scrolling under it doesn't show through above the frame. A shadow,
    not a pseudo-element: that would paint over the button's own background. */
 .page .primary.next[data-shown] {
-    box-shadow: 0 36px 0 20px var(--paper, #FAF7EF);
+    box-shadow: 0 12px 0 8px var(--paper, #FAF7EF);
 }
 
 .page .primary.next:not([data-shown]) {
@@ -464,6 +477,7 @@
    rises in after the space opens, and fades out before it closes. */
 .collapse {
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    scroll-margin-bottom: 72px; /* clear of the stuck continue button when scrolled to */
     display: grid;
     grid-template-rows: 0fr;
     transition: grid-template-rows 450ms var(--ease-out) 120ms;

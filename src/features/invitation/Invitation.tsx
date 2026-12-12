@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import textmark from "@/assets/zm-textmark.svg";
 import mark from "@/assets/zm-mark.svg";
+import finger from "@/assets/finger.webp";
 import rings from "@/assets/rings.webp";
 import letters from "@/assets/zm-letters.svg";
 import { content } from "@/content";
@@ -194,7 +195,13 @@ function Panel({ i, pages }: { i: number; pages: ReactNode[] }) {
             <Faces label={`Strana ${i + 1}`} front={pages[i]} />
             {i === 1 && (
                 <div className={`${styles.panel} ${styles.cover}`}>
-                    <Faces label="Strana 1" front={pages[0]} back={<img className={styles.mark} src={mark} alt="" />} />
+                    <Faces label="Strana 1" front={pages[0]} back={
+                            <>
+                                <img className={styles.mark} src={mark} alt="" />
+                                {/* Swipe hint on the closed card; goes with the cover as it opens. */}
+                                <img className={styles.finger} src={finger} alt="" />
+                            </>
+                        } />
                 </div>
             )}
             {i < PANELS - 1 && <Panel i={i + 1} pages={pages} />}
