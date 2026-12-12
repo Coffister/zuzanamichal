@@ -8,6 +8,7 @@ import styles from "./Page.module.css";
 
 const NAME_PAUSE_MS = 900; // Prídem / Neprídem wait until the guest stops typing
 const HOLD_MS = 3000; // Neprídem must be held this long
+const HINT_MS = 1500; // the "hold 3 s" hint waits this long into a hold
 
 interface Props {
     rsvp: Rsvp;
@@ -170,19 +171,23 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
 }
 
 // A button that acts only after being held for HOLD_MS: it fills up while held,
-// drains if let go early. Guards "Neprídem" against a stray tap.
+// drains if let go early. Guards "Neprídem" against a stray tap. The hint shows
+// only after HINT_MS of holding, so a brush while scrolling doesn't flash it
+// (and nobody reads it as applying to "Prídem" too).
 function HoldButton({ pressed, onConfirm, children }: { pressed: boolean; onConfirm: () => void; children: ReactNode }) {
     const [holding, setHolding] = useState(false);
-    const [hint, setHint] = useState(false); // shown after a press that was too short
+    const [hint, setHint] = useState(false);
     const timer = useRef<number | undefined>(undefined);
+    const hintTimer = useRef<number | undefined>(undefined);
 
     const start = () => {
         if (timer.current) return;
         setHolding(true);
-        setHint(false);
+        hintTimer.current = window.setTimeout(() => setHint(true), HINT_MS);
         timer.current = window.setTimeout(() => {
             timer.current = undefined;
             setHolding(false);
+            setHint(false);
             onConfirm();
         }, HOLD_MS);
     };
@@ -190,12 +195,12 @@ function HoldButton({ pressed, onConfirm, children }: { pressed: boolean; onConf
     const stop = () => {
         if (!timer.current) return;
         clearTimeout(timer.current);
+        clearTimeout(hintTimer.current);
         timer.current = undefined;
         setHolding(false);
-        setHint(true);
     };
 
-    useEffect(() => () => clearTimeout(timer.current), []);
+    useEffect(() => () => (clearTimeout(timer.current), clearTimeout(hintTimer.current)), []);
 
     const isKey = (e: KeyboardEvent) => e.key === " " || e.key === "Enter";
 

@@ -26,7 +26,7 @@ export default function FoodPage({ onNext }: { onNext: () => void }) {
 
             <img className={styles.ornament} src={flower} alt="" />
 
-            <NextButton type="button" className={styles.foodForm} onClick={onNext}>
+            <NextButton type="button" onClick={onNext}>
                 Ďalej
             </NextButton>
         </div>

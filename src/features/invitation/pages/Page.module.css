@@ -38,7 +38,8 @@
     font-family: var(--font-script);
     font-weight: 400;
     font-size: 48px;
-    line-height: normal;
+    line-height: 0.9; /* the script's "normal" spreads wrapped lines far apart */
+    text-wrap: balance;
     letter-spacing: 0.01em;
     color: var(--accent);
     rotate: -1deg;
@@ -172,8 +173,12 @@
     transition: background-color 200ms, color 200ms, transform 150ms;
 }
 
+/* Narrower padding than other buttons, and wrapping only as the last resort:
+   "Prídem sám/sama" must fit beside "Áno" on a 320 px phone. */
 .choices button {
-    white-space: nowrap;
+    padding-inline: 16px;
+    text-align: center;
+    text-wrap: balance;
     border: 1px solid var(--ink);
     color: var(--ink);
 }
@@ -210,6 +215,18 @@
 .next {
     position: relative;
     z-index: 2;
+}
+
+/* Always at the bottom of the card, even under short content (min space = the page gap).
+   In a form the form grows and the button's step sinks to its end. */
+.page > .next,
+.page > .form > .next,
+.page > .form > .collapse:has(.next) {
+    margin-top: auto;
+}
+
+.page > .form {
+    flex: 1;
 }
 
 .primary.next:not([data-shown]) {
