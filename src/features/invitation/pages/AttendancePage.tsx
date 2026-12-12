@@ -3,6 +3,7 @@ import check from "@/assets/check.svg";
 import flower from "@/assets/flower.webp";
 import { newGuest, type Rsvp } from "@/features/rsvp/types";
 import Collapse from "./Collapse";
+import NextButton from "./NextButton";
 import styles from "./Page.module.css";
 
 const NAME_PAUSE_MS = 900; // Prídem / Neprídem wait until the guest stops typing
@@ -154,9 +155,9 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
                 </Collapse>
 
                 <Collapse open={coming && !!companionsDone}>
-                    <button type="submit" className={styles.primary}>
+                    <NextButton type="submit">
                         Ďalej
-                    </button>
+                    </NextButton>
                 </Collapse>
             </form>
 

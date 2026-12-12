@@ -3,6 +3,7 @@ import mapIcon from "@/assets/icon-map.svg";
 import flower from "@/assets/flower.webp";
 import dresscode from "@/assets/dresscode.webp";
 import { content } from "@/content";
+import NextButton from "./NextButton";
 import styles from "./Page.module.css";
 
 const { venue, wedding } = content;
@@ -65,9 +66,9 @@ export default function WeddingPage({ onNext }: { onNext: () => void }) {
             <p className={styles.dressCode}>{wedding.dressCode}</p>
             <img className={styles.dressImg} src={dresscode} alt="Oblek a šaty" />
 
-            <button type="button" className={styles.primary} onClick={onNext}>
+            <NextButton type="button" onClick={onNext}>
                 Potvrdiť účasť
-            </button>
+            </NextButton>
         </div>
     );
 }

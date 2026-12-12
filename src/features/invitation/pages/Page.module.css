@@ -205,6 +205,36 @@
     color: #fff;
 }
 
+/* Continue button: invisible until scrolled to (NextButton), then pops up from
+   below. z-index lifts it over the paper fade at the bottom of the card. */
+.next {
+    position: relative;
+    z-index: 2;
+}
+
+.primary.next:not([data-shown]) {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.primary.next[data-shown] {
+    animation: pop 650ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
+}
+
+@keyframes pop {
+    from {
+        opacity: 0;
+        translate: 0 28px;
+        scale: 0.94;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .primary.next[data-shown] {
+        animation: none;
+    }
+}
+
 /* ✓ next to the companion field: the design's 65 × 40 button graphic. */
 .confirm {
     all: unset;

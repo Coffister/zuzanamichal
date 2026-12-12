@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { content } from "@/content";
 import type { Rsvp } from "@/features/rsvp/types";
+import NextButton from "./NextButton";
 import styles from "./Page.module.css";
 
 interface Props {
@@ -27,9 +28,9 @@ export default function DeclinePage({ rsvp, setRsvp }: Props) {
                         <span>Odkaz pre nás (nepovinné)</span>
                         <textarea rows={4} value={rsvp.message} onChange={(e) => setRsvp((r) => ({ ...r, message: e.target.value }))} />
                     </label>
-                    <button type="submit" className={styles.primary}>
+                    <NextButton type="submit">
                         Odoslať
-                    </button>
+                    </NextButton>
                 </form>
             )}
         </div>

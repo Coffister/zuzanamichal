@@ -1,5 +1,6 @@
 import flower from "@/assets/flower.webp";
 import { content } from "@/content";
+import NextButton from "./NextButton";
 import styles from "./Page.module.css";
 
 const { food } = content;
@@ -25,9 +26,9 @@ export default function FoodPage({ onNext }: { onNext: () => void }) {
 
             <img className={styles.ornament} src={flower} alt="" />
 
-            <button type="button" className={`${styles.primary} ${styles.foodForm}`} onClick={onNext}>
+            <NextButton type="button" className={styles.foodForm} onClick={onNext}>
                 Ďalej
-            </button>
+            </NextButton>
         </div>
     );
 }

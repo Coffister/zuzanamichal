@@ -3,6 +3,7 @@ import flower from "@/assets/flower.webp";
 import { content } from "@/content";
 import { dietLabels, type Diet, type Guest, type Rsvp } from "@/features/rsvp/types";
 import Collapse from "./Collapse";
+import NextButton from "./NextButton";
 import styles from "./Page.module.css";
 
 interface Props {
@@ -100,9 +101,9 @@ export default function DietPage({ rsvp, setRsvp, onNext }: Props) {
                 </Collapse>
 
                 <Collapse open={done}>
-                    <button type="submit" className={styles.primary}>
+                    <NextButton type="submit">
                         Ďalej
-                    </button>
+                    </NextButton>
                 </Collapse>
             </form>
 
