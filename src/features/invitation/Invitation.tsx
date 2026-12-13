@@ -24,7 +24,7 @@ const SPARKLES = [
     [38, 50, 6, 1.4, 6.2], [66, 46, 6, 2.2, 6.6],
 ] as const;
 
-const PANELS = 7; // Svadba, Účasť, Občerstvenie, Stravovanie, Pohoda, Deti, Súhrn / odmietnutie
+const PANELS = 7; // Svadba, Občerstvenie, Pohoda, Účasť, Stravovanie, Deti, Súhrn / odmietnutie
 const LOGO_SCALE = 1.8; // closed logo size relative to the open one
 const GAP = 16; // closed card's minimum distance from logo and footer
 
@@ -131,16 +131,21 @@ export default function Invitation() {
             ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
 
     // Page contents by index (0 = page 1, the inside of the cover).
+    // Information first, then the forms: guests read about the day before they answer.
     const pages: ReactNode[] = [
         <WeddingPage onNext={() => goTo(2)} />,
-        <AttendancePage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(3)} onDecline={() => goTo(PANELS)} />,
-        <FoodPage onNext={() => goTo(4)} />,
-        <DietPage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(5)} />,
-        <ComfortPage onNext={() => goTo(6)} />,
+        <FoodPage onNext={() => goTo(3)} />,
+        <ComfortPage onNext={() => goTo(4)} />,
+        <AttendancePage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(5)} onDecline={() => goTo(PANELS)} />,
+        <DietPage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(6)} />,
         <KidsPage rsvp={rsvp} setRsvp={setRsvp} onNext={() => goTo(7)} />,
     ];
     pages[PANELS - 1] =
-        rsvp.attending === false ? <DeclinePage rsvp={rsvp} setRsvp={setRsvp} /> : <SummaryPage rsvp={rsvp} setRsvp={setRsvp} goTo={goTo} />;
+        rsvp.attending === false ? (
+            <DeclinePage rsvp={rsvp} setRsvp={setRsvp} />
+        ) : (
+            <SummaryPage rsvp={rsvp} setRsvp={setRsvp} edit={{ attendance: () => goTo(4), diet: () => goTo(5), kids: () => goTo(6) }} />
+        );
 
     return (
         <main

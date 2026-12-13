@@ -16,7 +16,7 @@ interface Props {
 const { diet } = content;
 const hasRestriction = (g: Guest) => g.diets.length > 0 || g.dietNote.trim() !== "";
 
-// Page 4: diets per adult (children's are on the kids' page).
+// Page 5: diets per adult (children's are on the kids' page).
 // Steps: any restrictions? → per person: diet chips (DietPicker) → next.
 export default function DietPage({ rsvp, setRsvp, onNext }: Props) {
     const adults = rsvp.guests.map((g, i) => ({ g, i })).filter(({ g }) => !g.isChild);

@@ -13,7 +13,7 @@ import styles from "./Page.module.css";
 interface Props {
     rsvp: Rsvp;
     setRsvp: (update: (r: Rsvp) => Rsvp) => void;
-    goTo: (page: number) => void;
+    edit: { attendance: () => void; diet: () => void; kids: () => void };
 }
 
 const { summary } = content;
@@ -24,7 +24,7 @@ const countdown = days === 1 ? "Do svadby zostáva 1 deň" : days < 5 ? `Do svad
 
 // Last page for guests who are coming: everything at a glance with a way back to
 // each part, consent when diets were given, then the name signs itself and thanks.
-export default function SummaryPage({ rsvp, setRsvp, goTo }: Props) {
+export default function SummaryPage({ rsvp, setRsvp, edit }: Props) {
     // ponytail: no backend yet, "sent" is local; Supabase insert goes in confirm().
     const [sent, setSent] = useState(false);
     const adults = rsvp.guests.filter((g) => !g.isChild);
@@ -39,16 +39,16 @@ export default function SummaryPage({ rsvp, setRsvp, goTo }: Props) {
                     <h2 className={styles.title}>{summary.title}</h2>
                 </header>
                 <p className={styles.intro}>{summary.unanswered}</p>
-                <NextButton type="button" show onClick={() => goTo(2)}>
+                <NextButton type="button" show onClick={edit.attendance}>
                     Vyplniť účasť
                 </NextButton>
             </div>
         );
 
     const rows = [
-        { label: "Prídu", value: adults.map((g) => g.name.trim()).join(", "), page: 2 },
-        { label: "Deti", value: kids.length ? `${kids.length} (${kids.map((k) => ageLabel(k.childAge ?? 0)).join(", ")})` : "bez detí", page: 6 },
-        { label: "Strava", value: withDiets.length ? withDiets.map((g, n) => `${g.name.trim() || `${n + 1}. dieťa`}: ${dietText(g)}`).join("; ") : "bez obmedzení", page: 4 },
+        { label: "Prídu", value: adults.map((g) => g.name.trim()).join(", "), onEdit: edit.attendance },
+        { label: "Deti", value: kids.length ? `${kids.length} (${kids.map((k) => ageLabel(k.childAge ?? 0)).join(", ")})` : "bez detí", onEdit: edit.kids },
+        { label: "Strava", value: withDiets.length ? withDiets.map((g, n) => `${g.name.trim() || `${n + 1}. dieťa`}: ${dietText(g)}`).join("; ") : "bez obmedzení", onEdit: edit.diet },
     ];
 
     const confirm = () => {
@@ -70,7 +70,7 @@ export default function SummaryPage({ rsvp, setRsvp, goTo }: Props) {
                         <dt>{r.label}</dt>
                         <dd>{r.value}</dd>
                         {!sent && (
-                            <button type="button" className={styles.edit} onClick={() => goTo(r.page)} aria-label={`Upraviť: ${r.label}`}>
+                            <button type="button" className={styles.edit} onClick={r.onEdit} aria-label={`Upraviť: ${r.label}`}>
                                 Upraviť
                             </button>
                         )}

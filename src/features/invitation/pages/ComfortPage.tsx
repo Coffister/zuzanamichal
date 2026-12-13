@@ -5,7 +5,7 @@ import styles from "./Page.module.css";
 
 const { comfort } = content;
 
-// Page 5: what's on besides dancing, as a little programme (time, name, one line).
+// Page 3: what's on besides dancing, as a little programme (time, name, one line).
 export default function ComfortPage({ onNext }: { onNext: () => void }) {
     return (
         <div className={`${styles.page} ${styles.compact} ${styles.wedding}`}>
@@ -24,7 +24,7 @@ export default function ComfortPage({ onNext }: { onNext: () => void }) {
                 ))}
             </ul>
             <NextButton type="button" onClick={onNext}>
-                Ďalej
+                Potvrdiť účasť
             </NextButton>
         </div>
     );

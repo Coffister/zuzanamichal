@@ -17,7 +17,7 @@ interface Props {
     onDecline: () => void;
 }
 
-// Page 2: who is coming. Steps open one after another and close smoothly:
+// Page 4: who is coming. Steps open one after another and close smoothly:
 // name → prídem / neprídem → companion? → companion names → next.
 // Layout: Figma frame "Účasť".
 export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Props) {

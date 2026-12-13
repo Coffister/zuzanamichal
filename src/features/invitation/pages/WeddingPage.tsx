@@ -49,7 +49,7 @@ export default function WeddingPage({ onNext }: { onNext: () => void }) {
             <img className={styles.dressImg} src={dresscode} alt="Oblek a šaty" />
 
             <NextButton type="button" onClick={onNext}>
-                Potvrdiť účasť
+                Ďalej
             </NextButton>
         </div>
     );

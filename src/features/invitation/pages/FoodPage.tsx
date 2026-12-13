@@ -5,7 +5,7 @@ import styles from "./Page.module.css";
 
 const { food } = content;
 
-// Page 3: what we serve.
+// Page 2: what we serve.
 export default function FoodPage({ onNext }: { onNext: () => void }) {
     return (
         <div className={`${styles.page} ${styles.compact} ${styles.wedding}`}>
