@@ -361,6 +361,7 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
+    z-index: 2; /* over the paper fades, so they don't cut the washes off; faint enough to lie over text */
     pointer-events: none;
     opacity: 0.2;
 }
@@ -454,7 +455,7 @@
     position: absolute;
     /* top +1px: scrolled content passes under the frame line, never over it */
     inset: calc(var(--w) * 0.0362 + 1px) calc(var(--w) * 0.0404) calc(var(--w) * 0.13);
-    padding: calc(var(--w) * 0.0334 - 1px) calc(var(--w) * 0.0766) 16px; /* bottom: where the continue button sits */
+    padding: calc(var(--w) * 0.0334 + 15px) calc(var(--w) * 0.0766) 16px; /* top: room above the title; bottom: where the continue button sits */
     overflow-x: hidden; /* brush and focus rings spill a little; never pan sideways */
     overflow-y: auto;
     overscroll-behavior-y: contain;
