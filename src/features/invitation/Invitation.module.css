@@ -8,6 +8,13 @@
     initial-value: 0;
 }
 
+/* Turn-over of the folded invitation after signing, 0 = front, 1 = back. */
+@property --f {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
 .page {
     --p: 0;
     /* Cover (and the card growing to full size) take the first 45 %;
@@ -25,11 +32,45 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transition: --p calc(2200ms * var(--t)) var(--ease);
+    transition: --p calc(2200ms * var(--t)) var(--ease), --f calc(1400ms * var(--t)) var(--ease);
 }
 
 .page[data-open] {
     --p: 1;
+}
+
+/* Signed: it folds shut (--p to 0), and only then turns over. */
+.page[data-finale] {
+    --f: 1;
+    transition: --p calc(2200ms * var(--t)) var(--ease), --f calc(1400ms * var(--t)) var(--ease) calc(2100ms * var(--t));
+}
+
+/* Pages folded behind page 2 would come to the front when it turns over. */
+.page[data-finale] .panel .panel:not(.cover) {
+    visibility: hidden;
+}
+
+/* Depth for the turn-over (the panels keep their own perspective inside). */
+.page[data-finale] .strip {
+    perspective: 2000px;
+}
+
+.page[data-finale]:not([data-ready]) .strip {
+    pointer-events: auto;
+}
+
+/* Turned away, the cover still lies on top for hit-testing. */
+.page[data-finale] .cover {
+    pointer-events: none;
+}
+
+.page[data-finale] .content.rear {
+    visibility: visible;
+    --lag: calc(2600ms * var(--t));
+}
+
+.page[data-finale] .footer {
+    visibility: hidden;
 }
 
 /* While a finger holds it, --p follows the finger directly. */
@@ -45,6 +86,7 @@
 
 .page[data-dragging] {
     cursor: grabbing;
+    user-select: none;
 }
 
 /* The table photo, drifting very slowly closer and back (Ken Burns), so the
@@ -108,6 +150,11 @@
 /* No paper fades while closed: they'd show through onto the illustrated cover. */
 .page:not([data-open]) {
     --fades: hidden;
+}
+
+/* Same for the page washes: the cover art has its own. */
+.page:not([data-open]) .front .wash {
+    visibility: hidden;
 }
 
 /* Faded out with the cover (opacity above); gone for good once unfolded. */
@@ -222,7 +269,8 @@
     perspective: 2400px;
     /* in step with the cover (--c), so the card stays put while the cover swings open */
     transform: translate(calc(-1 * var(--w) * (1 - var(--c))), calc(var(--ty, 0px) * (1 - var(--c))))
-        scale(calc(var(--k, 0.8) + (1 - var(--k, 0.8)) * var(--c))) rotate(calc(-3deg * (1 - var(--c))));
+        scale(calc(var(--k, 0.8) + (1 - var(--k, 0.8)) * var(--c))) rotate(calc(-3deg * (1 - var(--c))))
+        rotateY(calc(180deg * var(--f)));
 }
 
 /* Accordion pages hang on the right edge of their parent, folded behind it.
@@ -297,11 +345,11 @@
     }
 }
 
-.page:not([data-open], [data-dragging]) .stage {
+.page:not([data-open], [data-dragging], [data-finale]) .stage {
     animation: enter 900ms var(--ease) 150ms backwards, float 5s ease-in-out 1.2s infinite;
 }
 
-.page:not([data-open], [data-dragging]) .cover {
+.page:not([data-open], [data-dragging], [data-finale]) .cover {
     animation: peek 5s ease-in-out 1.8s infinite;
 }
 
@@ -324,8 +372,8 @@
     .footer,
     .page::before,
     .mote,
-    .page:not([data-open], [data-dragging]) .stage,
-    .page:not([data-open], [data-dragging]) .cover {
+    .page:not([data-open], [data-dragging], [data-finale]) .stage,
+    .page:not([data-open], [data-dragging], [data-finale]) .cover {
         animation: none;
     }
 }

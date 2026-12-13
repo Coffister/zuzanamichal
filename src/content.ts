@@ -73,8 +73,13 @@ export const content = {
         intro: "Skontrolujte, či všetko sedí, a potvrďte to podpisom.",
         consent: "Súhlasím, aby ste údaje o strave použili na prípravu jedla. Po svadbe ich vymažeme.",
         confirm: "Potvrdiť a podpísať",
-        thanks: "Ďakujeme! Tešíme sa na vás.",
         unanswered: "Najprv nám povedzte, či prídete.",
+    },
+    // Back of the closed invitation, shown once the answer is sent.
+    rear: {
+        title: "Ďakujeme!",
+        coming: "Tešíme sa na vás.",
+        reopen: "Otvoriť pozvánku",
     },
     decline: {
         title: "Budete chýbať",

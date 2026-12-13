@@ -1,10 +1,7 @@
 import { useState } from "react";
-import calendarIcon from "@/assets/icon-calendar.svg";
 import flower from "@/assets/flower.webp";
 import { content } from "@/content";
 import { dietLabels, type Guest, type Rsvp } from "@/features/rsvp/types";
-import { icsUrl } from "./calendar";
-import Collapse from "./Collapse";
 import { ageLabel } from "./KidsPage";
 import NextButton from "./NextButton";
 import Signature from "./Signature";
@@ -14,17 +11,16 @@ interface Props {
     rsvp: Rsvp;
     setRsvp: (update: (r: Rsvp) => Rsvp) => void;
     edit: { attendance: () => void; diet: () => void; kids: () => void };
+    onDone: () => void; // after signing: the invitation closes and turns to its back
 }
 
 const { summary } = content;
 
 const dietText = (g: Guest) => [...g.diets.map((d) => dietLabels[d].toLowerCase()), g.dietNote.trim()].filter(Boolean).join(", ");
-const days = Math.ceil((new Date(content.date).getTime() - Date.now()) / 864e5);
-const countdown = days === 1 ? "Do svadby zostáva 1 deň" : days < 5 ? `Do svadby zostávajú ${days} dni` : `Do svadby zostáva ${days} dní`;
 
 // Last page for guests who are coming: everything at a glance with a way back to
-// each part, consent when diets were given, then the name signs itself and thanks.
-export default function SummaryPage({ rsvp, setRsvp, edit }: Props) {
+// each part, consent when diets were given, then the name signs itself.
+export default function SummaryPage({ rsvp, setRsvp, edit, onDone }: Props) {
     // ponytail: no backend yet, "sent" is local; Supabase insert goes in confirm().
     const [sent, setSent] = useState(false);
     const adults = rsvp.guests.filter((g) => !g.isChild);
@@ -54,6 +50,7 @@ export default function SummaryPage({ rsvp, setRsvp, edit }: Props) {
     const confirm = () => {
         setRsvp((r) => ({ ...r, signedName: name }));
         setSent(true);
+        onDone();
     };
 
     return (
@@ -88,21 +85,11 @@ export default function SummaryPage({ rsvp, setRsvp, edit }: Props) {
 
                 <Signature name={name} signed={sent} />
 
-                {/* Waits for the pen to finish before saying thanks. */}
-                <Collapse open={sent} className={styles.thanks}>
-                    <p className={styles.venue}>{summary.thanks}</p>
-                    <p>{countdown}</p>
-                    <a className={styles.action} href={icsUrl} download="svadba-zuzana-michal.ics">
-                        <img src={calendarIcon} alt="" />
-                        Pridať do kalendára
-                    </a>
-                </Collapse>
 
-                {!sent && (
-                    <NextButton type="submit" show={withDiets.length === 0 || rsvp.consent}>
-                        {summary.confirm}
-                    </NextButton>
-                )}
+                {/* Stays mounted once sent: hidden, it keeps the signature clear of the bottom fade. */}
+                <NextButton type="submit" show={!sent && (withDiets.length === 0 || rsvp.consent)}>
+                    {summary.confirm}
+                </NextButton>
             </form>
         </div>
     );

@@ -745,28 +745,28 @@ select.note:has(option[value=""]:checked) {
     transition: clip-path 1.6s cubic-bezier(0.5, 0, 0.3, 1);
 }
 
-/* The thank-you opens after the pen is done. */
-.thanks {
-    margin-top: 12px;
-    text-align: center;
-}
-
-.thanks[data-open] {
-    transition-delay: 1.6s;
-}
-
-.thanks[data-open] > div {
-    transition-delay: 1.7s;
-}
-
-.thanks .collapseBody {
-    display: grid;
-    justify-items: center;
-    gap: 6px;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .signature[data-signed] span {
         transition: none;
     }
+}
+
+/* ---------- Zadná strana (after signing) ---------- */
+
+.rear {
+    justify-content: center;
+}
+
+.countdown {
+    font-family: "Gloock", Georgia, serif;
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+}
+
+.rear .edit {
+    margin-top: var(--spacing-lg);
+    align-self: center;
+    padding: 8px;
 }

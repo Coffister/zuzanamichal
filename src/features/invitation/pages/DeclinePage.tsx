@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { content } from "@/content";
 import type { Rsvp } from "@/features/rsvp/types";
-import Collapse from "./Collapse";
 import NextButton from "./NextButton";
 import Signature from "./Signature";
 import styles from "./Page.module.css";
@@ -9,13 +8,14 @@ import styles from "./Page.module.css";
 interface Props {
     rsvp: Rsvp;
     setRsvp: (update: (r: Rsvp) => Rsvp) => void;
+    onDone: () => void; // after signing: the invitation closes and turns to its back
 }
 
-const { title, text, thanks } = content.decline;
+const { title, text } = content.decline;
 
 // Last page for guests who answered "Neprídem": an optional note, then the name
-// signs itself and a thank-you.
-export default function DeclinePage({ rsvp, setRsvp }: Props) {
+// signs itself.
+export default function DeclinePage({ rsvp, setRsvp, onDone }: Props) {
     // ponytail: no backend yet, "sent" is local; Supabase insert goes in the submit.
     const [sent, setSent] = useState(false);
     const name = rsvp.guests[0].name.trim();
@@ -23,6 +23,7 @@ export default function DeclinePage({ rsvp, setRsvp }: Props) {
     const send = () => {
         setRsvp((r) => ({ ...r, signedName: name }));
         setSent(true);
+        onDone();
     };
 
     return (
@@ -40,15 +41,9 @@ export default function DeclinePage({ rsvp, setRsvp }: Props) {
 
                 <Signature name={name} signed={sent} />
 
-                <Collapse open={sent} className={styles.thanks}>
-                    <p className={styles.venue}>{thanks}</p>
-                </Collapse>
-
-                {!sent && (
-                    <NextButton type="submit" show>
-                        Odoslať a podpísať
-                    </NextButton>
-                )}
+                <NextButton type="submit" show={!sent}>
+                    Odoslať a podpísať
+                </NextButton>
             </form>
         </div>
     );

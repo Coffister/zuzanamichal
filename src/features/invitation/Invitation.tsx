@@ -14,6 +14,7 @@ import DeclinePage from "./pages/DeclinePage";
 import DietPage from "./pages/DietPage";
 import FoodPage from "./pages/FoodPage";
 import KidsPage from "./pages/KidsPage";
+import RearPage from "./pages/RearPage";
 import SummaryPage from "./pages/SummaryPage";
 import WeddingPage from "./pages/WeddingPage";
 import styles from "./Invitation.module.css";
@@ -43,6 +44,8 @@ export default function Invitation() {
     const [ready, setReady] = useState(false);
     const [rsvp, setRsvp] = useState<Rsvp>(emptyRsvp);
     const [dragging, setDragging] = useState(false); // a finger holds the opening (--p inline)
+    // Answer signed: the invitation folds shut and turns over to its back (RearPage).
+    const [finale, setFinale] = useState(false);
     // The page is laid out for the open state. The closed card is the same panel
     // scaled down (--k) and shifted (--ty) into the gap between the enlarged logo
     // and the footer overlay; opening animates only transforms back to none.
@@ -85,11 +88,11 @@ export default function Invitation() {
 
     // A wheel / trackpad gesture opens it; the button covers keyboard and click.
     useEffect(() => {
-        if (open) return;
+        if (open || finale) return;
         const onWheel = (e: WheelEvent) => Math.abs(e.deltaX) + Math.abs(e.deltaY) > 10 && setOpen(true);
         addEventListener("wheel", onWheel);
         return () => removeEventListener("wheel", onWheel);
-    }, [open]);
+    }, [open, finale]);
 
     // Dragging leftwards anywhere on the closed screen opens the invitation as far
     // as the finger has gone (--p, see the CSS); letting go finishes the move one
@@ -98,7 +101,7 @@ export default function Invitation() {
     const dragged = useRef(false); // swallows the click that follows a drag
 
     const onPointerDown = (e: PointerEvent<HTMLElement>) => {
-        if (open || !e.isPrimary) return;
+        if (open || finale || !e.isPrimary) return;
         const card = mainRef.current!.querySelector(`.${styles.cover}`)!.getBoundingClientRect();
         drag.current = { x: e.clientX, width: card.width, p: 0, moved: false };
         dragged.current = false;
@@ -149,6 +152,7 @@ export default function Invitation() {
                 // Anything but a rightward swipe stays a normal scroll.
                 if (dx <= 0 || Math.abs(dx) < Math.abs(dy) * 1.2) return void (start = null);
                 dragged.current = true;
+                getSelection()?.removeAllRanges(); // else the next mouse drag grabs the selected text
                 setReady(false);
                 setDragging(true);
             }
@@ -221,6 +225,22 @@ export default function Invitation() {
             ?.querySelector(`[aria-label="Strana ${n}"]`)
             ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
 
+    // After signing: let the pen finish, glide the camera back to page 1, then fold
+    // the invitation shut; the CSS turns it over once folded (data-finale).
+    const finish = () =>
+        setTimeout(() => {
+            goTo(1);
+            const strip = mainRef.current!.querySelector<HTMLElement>(`.${styles.strip}`)!;
+            const t0 = performance.now();
+            const close = () => {
+                if (strip.scrollLeft > 2 && performance.now() - t0 < 1500) return void requestAnimationFrame(close);
+                setReady(false);
+                setOpen(false);
+                setFinale(true);
+            };
+            requestAnimationFrame(close);
+        }, 1900);
+
     // Page contents by index (0 = page 1, the inside of the cover).
     // Information first, then the forms: guests read about the day before they answer.
     const pages: ReactNode[] = [
@@ -233,9 +253,11 @@ export default function Invitation() {
     ];
     pages[PANELS - 1] =
         rsvp.attending === false ? (
-            <DeclinePage rsvp={rsvp} setRsvp={setRsvp} />
+            <DeclinePage rsvp={rsvp} setRsvp={setRsvp} onDone={finish} />
         ) : (
-            <SummaryPage rsvp={rsvp} setRsvp={setRsvp} edit={{ attendance: () => goTo(4), diet: () => goTo(5), kids: () => goTo(6) }} />
+            <SummaryPage rsvp={rsvp} setRsvp={setRsvp} edit={{ attendance: () => goTo(4), diet: () => goTo(5), kids: () => goTo(6) }}
+                onDone={finish}
+            />
         );
 
     return (
@@ -245,6 +267,7 @@ export default function Invitation() {
             data-open={open || undefined}
             data-ready={ready || undefined}
             data-dragging={dragging || undefined}
+            data-finale={finale || undefined}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
@@ -263,9 +286,15 @@ export default function Invitation() {
                 <img src={textmark} alt="Zuzana & Michal" />
             </h1>
 
-            <div className={styles.stage} onClick={() => !dragged.current && setOpen(true)}>
-                <div className={styles.strip} style={{ "--n": PANELS } as CSSProperties} inert={!open}>
-                    <Panel i={1} pages={pages} />
+            <div className={styles.stage} onClick={() => !dragged.current && !finale && setOpen(true)}>
+                <div className={styles.strip} style={{ "--n": PANELS } as CSSProperties} inert={!open && !finale}>
+                    <Panel i={1} pages={pages} rear={
+                            // inert until shown; data-seen lets its lines haze in as it turns over (--lag)
+                            <div className={`${styles.content} ${styles.rear}`} data-seen={finale || undefined} inert={!finale}>
+                                <RearPage attending={rsvp.attending === true} onReopen={() => setFinale(false)} />
+                            </div>
+                        }
+                    />
                 </div>
             </div>
 
@@ -280,14 +309,27 @@ export default function Invitation() {
 }
 
 // Accordion page `i` (1 = page 2, the one the cover is hinged to).
-function Panel({ i, pages }: { i: number; pages: ReactNode[] }) {
+function Panel({ i, pages, rear }: { i: number; pages: ReactNode[]; rear: ReactNode }) {
     return (
         <div
             className={styles.panel}
             // --s: fold direction, alternating like an accordion (page 3 folds back, page 4 forward, ...)
             style={{ "--i": i, "--s": i % 2 ? -1 : 1 } as CSSProperties}
         >
-            <Faces n={i + 1} front={pages[i]} />
+            {/* Page 2's back is the back of the folded invitation. */}
+            <Faces
+                n={i + 1}
+                front={pages[i]}
+                back={
+                    i === 1 && (
+                        <>
+                            <Wash n={2} />
+                            <Frame />
+                            {rear}
+                        </>
+                    )
+                }
+            />
             {i === 1 && (
                 <div className={`${styles.panel} ${styles.cover}`}>
                     <Faces n={1} front={pages[0]} back={
@@ -299,7 +341,7 @@ function Panel({ i, pages }: { i: number; pages: ReactNode[] }) {
                         } />
                 </div>
             )}
-            {i < PANELS - 1 && <Panel i={i + 1} pages={pages} />}
+            {i < PANELS - 1 && <Panel i={i + 1} pages={pages} rear={rear} />}
         </div>
     );
 }
@@ -329,7 +371,7 @@ function Faces({ n, front, back }: { n: number; front?: ReactNode; back?: ReactN
                 </span>
                 {front && <div className={styles.content}>{front}</div>}
             </section>
-            <div className={styles.back} aria-hidden>
+            <div className={styles.back} aria-hidden={!back || undefined}>
                 {back}
             </div>
         </>
