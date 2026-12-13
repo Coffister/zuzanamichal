@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import textmark from "@/assets/zm-textmark.svg";
-import mark from "@/assets/zm-mark.svg";
+import coverFront from "@/assets/cover-front.webp";
 import finger from "@/assets/finger.webp";
 import rings from "@/assets/rings.webp";
 import letters from "@/assets/zm-letters.svg";
@@ -25,8 +25,15 @@ const SPARKLES = [
 ] as const;
 
 const PANELS = 7; // Svadba, Občerstvenie, Pohoda, Účasť, Stravovanie, Deti, Súhrn / odmietnutie
-const LOGO_SCALE = 1.8; // closed logo size relative to the open one
-const GAP = 16; // closed card's minimum distance from logo and footer
+const LOGO_SCALE = 1.4; // closed logo size relative to the open one
+const GAP = 12; // closed card's minimum distance from the logo
+const TUCK = 0.35; // share of the footer's height the closed card reaches under
+const DRAG_OPEN = 0.1; // let go past this progress and it opens, else it falls shut
+// Specks of light rising behind the card: [left %, size px, delay s, duration s, sway px, opacity].
+const MOTES = [
+    [8, 10, 0, 19, 14, 0.5], [21, 6, 6, 23, -10, 0.6], [34, 14, 11, 27, 18, 0.35], [47, 7, 3, 21, -16, 0.55],
+    [58, 11, 14, 25, 12, 0.4], [69, 5, 8, 18, -8, 0.6], [81, 12, 1, 24, -14, 0.4], [92, 8, 16, 22, 10, 0.5],
+] as const;
 
 // The invitation is one strip of paper. The cover hangs on the left edge of
 // page 2 and opens to the left like a book; its inside is page 1. Pages 3+ hang
@@ -58,7 +65,7 @@ export default function Invitation() {
         };
         const fit = () => {
             const top = topIn(logo) + logo.offsetHeight * LOGO_SCALE + GAP;
-            const bottom = topIn(footer) - GAP;
+            const bottom = topIn(footer) + footer.offsetHeight * TUCK;
             const h = panel.offsetHeight;
             const k = Math.min(1, (bottom - top) / h);
             main.style.setProperty("--logo-s", String(LOGO_SCALE));
@@ -80,26 +87,53 @@ export default function Invitation() {
         return () => clearTimeout(t);
     }, [open]);
 
-    // Swipe sideways (or wheel / trackpad) opens it; the button covers keyboard and click.
+    // A wheel / trackpad gesture opens it; the button covers keyboard and click.
     useEffect(() => {
         if (open) return;
-        let x = 0;
-        let y = 0;
         const onWheel = (e: WheelEvent) => Math.abs(e.deltaX) + Math.abs(e.deltaY) > 10 && setOpen(true);
-        const onStart = (e: TouchEvent) => ({ clientX: x, clientY: y } = e.touches[0]);
-        const onEnd = (e: TouchEvent) => {
-            const dx = e.changedTouches[0].clientX - x;
-            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - y)) setOpen(true);
-        };
         addEventListener("wheel", onWheel);
-        addEventListener("touchstart", onStart);
-        addEventListener("touchend", onEnd);
-        return () => {
-            removeEventListener("wheel", onWheel);
-            removeEventListener("touchstart", onStart);
-            removeEventListener("touchend", onEnd);
-        };
+        return () => removeEventListener("wheel", onWheel);
     }, [open]);
+
+    // Dragging leftwards anywhere on the closed screen opens the invitation as far
+    // as the finger has gone (--p, see the CSS); letting go finishes the move one
+    // way or the other. A tap without movement opens it too (stage onClick).
+    const [dragging, setDragging] = useState(false);
+    const drag = useRef<{ x: number; width: number; p: number; moved: boolean } | null>(null);
+    const dragged = useRef(false); // swallows the click that follows a drag
+
+    const onPointerDown = (e: PointerEvent<HTMLElement>) => {
+        if (open || !e.isPrimary) return;
+        const card = mainRef.current!.querySelector(`.${styles.cover}`)!.getBoundingClientRect();
+        drag.current = { x: e.clientX, width: card.width, p: 0, moved: false };
+        dragged.current = false;
+    };
+    const onPointerMove = (e: PointerEvent<HTMLElement>) => {
+        const d = drag.current;
+        if (!d) return;
+        const dx = e.clientX - d.x;
+        if (!d.moved) {
+            if (Math.abs(dx) < 6) return;
+            d.moved = dragged.current = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setDragging(true);
+        }
+        // A full card's width of travel opens the cover; further goes on into the pages.
+        d.p = Math.min(1, Math.max(0, (-dx / d.width) * 0.45));
+        mainRef.current!.style.setProperty("--p", String(d.p));
+    };
+    const onPointerUp = () => {
+        const d = drag.current;
+        drag.current = null;
+        if (!d?.moved) return;
+        setDragging(false);
+        if (d.p > DRAG_OPEN) setOpen(true);
+    };
+    // Hand --p back to the stylesheet in the same commit that drops data-dragging,
+    // so the transition starts from where the finger left it.
+    useLayoutEffect(() => {
+        if (!dragging) mainRef.current!.style.removeProperty("--p");
+    }, [dragging]);
 
     // Each page's content glimmers in the first time it's looked at: page 1 as the
     // cover swings open, the rest once unfolded and swiped to.
@@ -153,16 +187,26 @@ export default function Invitation() {
             className={styles.page}
             data-open={open || undefined}
             data-ready={ready || undefined}
-            onTransitionEnd={(e) => {
-                const el = e.target as HTMLElement;
-                if (e.propertyName === "transform" && el.style.getPropertyValue("--i") === String(PANELS - 1)) setReady(true);
-            }}
+            data-dragging={dragging || undefined}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onTransitionEnd={(e) => open && e.target === e.currentTarget && e.propertyName === "--p" && setReady(true)}
         >
+            {MOTES.map(([x, size, delay, dur, sway, alpha], i) => (
+                <i
+                    key={i}
+                    className={styles.mote}
+                    aria-hidden="true"
+                    style={{ left: `${x}%`, "--size": `${size}px`, "--delay": `${delay}s`, "--dur": `${dur}s`, "--sway": `${sway}px`, "--alpha": alpha } as CSSProperties}
+                />
+            ))}
             <h1 className={styles.heading}>
                 <img src={textmark} alt="Zuzana & Michal" />
             </h1>
 
-            <div className={styles.stage} onClick={() => setOpen(true)}>
+            <div className={styles.stage} onClick={() => !dragged.current && setOpen(true)}>
                 <div className={styles.strip} style={{ "--n": PANELS } as CSSProperties} inert={!open}>
                     <Panel i={1} pages={pages} />
                 </div>
@@ -173,7 +217,7 @@ export default function Invitation() {
                 <p className={styles.lead} aria-label={LEAD}>
                     <span aria-hidden="true">
                         {[...LEAD].map((c, i) => (
-                            <span key={i} className={styles.char} style={{ "--c": i } as CSSProperties}>
+                            <span key={i} className={styles.char} style={{ "--ch": i } as CSSProperties}>
                                 {c}
                             </span>
                         ))}
@@ -209,7 +253,7 @@ function Panel({ i, pages }: { i: number; pages: ReactNode[] }) {
                 <div className={`${styles.panel} ${styles.cover}`}>
                     <Faces label="Strana 1" front={pages[0]} back={
                             <>
-                                <img className={styles.mark} src={mark} alt="" />
+                                <img className={styles.coverArt} src={coverFront} alt="" />
                                 {/* Swipe hint on the closed card; goes with the cover as it opens. */}
                                 <img className={styles.finger} src={finger} alt="" />
                             </>

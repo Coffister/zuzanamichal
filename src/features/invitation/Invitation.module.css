@@ -1,4 +1,18 @@
+/* Opening progress, 0 = closed card, 1 = unfolded. Every opening transform is
+   computed from it, so a finger can hold the invitation at any stage (inline
+   --p while dragging) and letting go just transitions --p to 0 or 1.
+   Registered so it can transition; without @property it simply jumps. */
+@property --p {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
 .page {
+    --p: 0;
+    /* Cover (and the card growing to full size) take the first 45 %;
+       the accordion pages unfold one after another in the rest. */
+    --c: clamp(0, var(--p) / 0.45, 1);
     --t: 1; /* time scale; 0 under reduced motion */
     --ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     --ratio: calc(887 / 1525); /* card proportions from the Figma design */
@@ -6,11 +20,49 @@
     --shadow: 0 2px 6px rgb(60 40 30 / 0.12), 0 18px 40px rgb(60 40 30 / 0.18);
 
     position: relative;
+    isolation: isolate;
     height: 100dvh;
     display: flex;
     flex-direction: column;
-    background: url("@/assets/background.webp") center / cover no-repeat;
     overflow: hidden;
+    transition: --p calc(2200ms * var(--t)) var(--ease);
+}
+
+.page[data-open] {
+    --p: 1;
+}
+
+/* While a finger holds it, --p follows the finger directly. */
+.page[data-dragging] {
+    transition: none;
+}
+
+/* Closed, the whole screen is the handle: no browser panning or zooming. */
+.page:not([data-open]) {
+    touch-action: none;
+    cursor: grab;
+}
+
+.page[data-dragging] {
+    cursor: grabbing;
+}
+
+/* The table photo, drifting very slowly closer and back (Ken Burns), so the
+   scene is never quite still. */
+.page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("@/assets/background.webp") center / cover no-repeat;
+    animation: drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+    to {
+        scale: 1.08;
+        translate: -1.5% -1%;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -35,13 +87,8 @@
     width: min(36vw, 170px);
     height: auto;
     transform-origin: top center;
-    transform: scale(var(--logo-s, 1.8));
-    transition: transform calc(1000ms * var(--t)) var(--ease);
+    transform: scale(calc(var(--logo-s, 1.4) + (1 - var(--logo-s, 1.4)) * var(--c)));
     filter: brightness(0) invert(1); /* white, as in the mockup; drop for the original colours */
-}
-
-[data-open] .heading img {
-    transform: none;
 }
 
 /* Overlay, not in the flow: fading it out changes no layout. */
@@ -54,12 +101,13 @@
     flex-direction: column;
     align-items: center;
     gap: var(--spacing-xs);
+    z-index: 1; /* over the card's lower edge, like a label tucked onto it */
     padding: var(--spacing-sm) var(--spacing-md) clamp(16px, 4dvh, 40px);
-    transition: opacity calc(400ms * var(--t));
+    opacity: calc(1 - var(--c) * 2.5);
 }
 
-[data-open] .footer {
-    opacity: 0;
+/* Faded out with the cover (opacity above); gone for good once unfolded. */
+[data-ready] .footer {
     visibility: hidden;
 }
 
@@ -85,7 +133,7 @@
 
 /* Fairy-tale reveal: each letter fades in from a white blur, one after another. */
 .char {
-    animation: glimmer 700ms ease-out calc(400ms + var(--c) * 22ms) backwards;
+    animation: glimmer 700ms ease-out calc(900ms + var(--ch) * 22ms) backwards;
 }
 
 @keyframes glimmer {
@@ -152,6 +200,45 @@
     background: #F9F6EF;
     -webkit-mask: url("@/assets/waterbrush.webp") center / 100% 100% no-repeat;
     mask: url("@/assets/waterbrush.webp") center / 100% 100% no-repeat;
+    /* painted on with one brush stroke before the letters appear */
+    animation: paint 700ms cubic-bezier(0.3, 0, 0.2, 1) 0.5s backwards;
+}
+
+@keyframes paint {
+    from {
+        clip-path: inset(0 100% 0 0);
+        opacity: 0.4;
+    }
+}
+
+/* Soft specks of light drifting up through the scene, behind the card. */
+.mote {
+    position: absolute;
+    z-index: -1;
+    bottom: -20px;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: radial-gradient(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 70%);
+    pointer-events: none;
+    animation: rise var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes rise {
+    0% {
+        opacity: 0;
+        translate: 0 0;
+    }
+    15%, 70% {
+        opacity: var(--alpha);
+    }
+    50% {
+        translate: var(--sway) -55dvh;
+    }
+    100% {
+        opacity: 0;
+        translate: 0 -110dvh;
+    }
 }
 
 .srOnly {
@@ -229,13 +316,9 @@
     margin-left: var(--w);
     margin-right: calc(var(--w) * (var(--n) - 2) + var(--pad));
     perspective: 2400px;
-    transform: translate(calc(-1 * var(--w)), var(--ty, 0px)) scale(var(--k, 0.8)) rotate(-3deg);
-    /* same timing as the cover, so the card stays put while the cover swings open */
-    transition: transform calc(1000ms * var(--t)) var(--ease);
-}
-
-[data-open] .strip > .panel {
-    transform: none;
+    /* in step with the cover (--c), so the card stays put while the cover swings open */
+    transform: translate(calc(-1 * var(--w) * (1 - var(--c))), calc(var(--ty, 0px) * (1 - var(--c))))
+        scale(calc(var(--k, 0.8) + (1 - var(--k, 0.8)) * var(--c))) rotate(calc(-3deg * (1 - var(--c))));
 }
 
 /* Accordion pages hang on the right edge of their parent, folded behind it.
@@ -245,12 +328,9 @@
     top: 0;
     left: 100%;
     transform-origin: left center;
-    transform: rotateY(calc(var(--s) * 180deg)) translateZ(calc(var(--s) * 1px));
-    /* Page 3 (peeking at the right edge) unfolds right after the cover starts;
-       pages 4+ are off screen, so they follow quickly and the camera unlocks
-       after ~1.7 s instead of waiting for each fold in turn. */
-    transition: transform calc((1000ms - min(var(--i) - 2, 1) * 400ms) * var(--t)) var(--ease);
-    transition-delay: calc((600ms + (var(--i) - 2) * 150ms) * var(--t));
+    /* Its own share of the progress: page 3 from 30 % to 60 %, each next one 10 % later. */
+    --u: clamp(0, (var(--p) - 0.3 - (var(--i) - 2) * 0.1) / 0.3, 1);
+    transform: rotateY(calc(var(--s) * 180deg * (1 - var(--u)))) translateZ(calc(var(--s) * 1px * (1 - var(--u))));
 }
 
 /* The cover hangs on the left edge of page 2, folded over its front. */
@@ -258,9 +338,7 @@
     left: auto;
     right: 100%;
     transform-origin: right center;
-    transform: rotateY(180deg) translateZ(-1px);
-    transition-duration: calc(1000ms * var(--t));
-    transition-delay: 0ms;
+    transform: rotateY(calc(180deg * (1 - var(--c)))) translateZ(calc(-1px * (1 - var(--c))));
 }
 
 /* ---------- Closed: entrance and idle motion ---------- */
@@ -273,8 +351,18 @@
     }
 }
 
+/* The names write themselves in, left to right, like the signature at the end. */
 .heading img {
-    animation: enter 900ms var(--ease) backwards;
+    animation: write 1.6s cubic-bezier(0.5, 0, 0.3, 1) 0.2s backwards;
+}
+
+@keyframes write {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0 -5% 0 -5%);
+    }
 }
 
 .stage {
@@ -305,11 +393,11 @@
     }
 }
 
-.page:not([data-open]) .stage {
+.page:not([data-open], [data-dragging]) .stage {
     animation: enter 900ms var(--ease) 150ms backwards, float 5s ease-in-out 1.2s infinite;
 }
 
-.page:not([data-open]) .cover {
+.page:not([data-open], [data-dragging]) .cover {
     animation: peek 5s ease-in-out 1.8s infinite;
 }
 
@@ -338,14 +426,13 @@
     .heading img,
     .stage,
     .footer,
-    .page:not([data-open]) .stage,
-    .page:not([data-open]) .cover {
+    .page::before,
+    .lead::before,
+    .mote,
+    .page:not([data-open], [data-dragging]) .stage,
+    .page:not([data-open], [data-dragging]) .cover {
         animation: none;
     }
-}
-
-[data-open] .panel .panel {
-    transform: none;
 }
 
 .front,
@@ -372,9 +459,13 @@
     box-shadow: inset -10px 0 12px -10px rgb(60 40 30 / 0.25), var(--shadow);
 }
 
-.mark {
-    width: 42%;
-    height: auto;
+/* The cover's outside: the illustrated front of the printed invitation. */
+.coverArt {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 /* Finger on the closed card: every few seconds it touches the paper and swipes
