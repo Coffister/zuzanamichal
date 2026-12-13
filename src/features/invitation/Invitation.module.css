@@ -101,114 +101,18 @@
     flex-direction: column;
     align-items: center;
     gap: var(--spacing-xs);
-    z-index: 1; /* over the card's lower edge, like a label tucked onto it */
     padding: var(--spacing-sm) var(--spacing-md) clamp(16px, 4dvh, 40px);
     opacity: calc(1 - var(--c) * 2.5);
+}
+
+/* No paper fades while closed: they'd show through onto the illustrated cover. */
+.page:not([data-open]) {
+    --fades: hidden;
 }
 
 /* Faded out with the cover (opacity above); gone for good once unfolded. */
 [data-ready] .footer {
     visibility: hidden;
-}
-
-/* Watercolour patch behind the text: waterbrush.webp is only an alpha shape,
-   used as a mask, so the same file paints any colour (here paper, sky blue on page 2). */
-.lead {
-    position: relative;
-    isolation: isolate;
-    padding: var(--spacing-xl) var(--spacing-2xl);
-    font-family: var(--font-display);
-    font-size: var(--font-size-subtitle);
-    text-align: center;
-    text-wrap: balance;
-}
-
-/* The brush's solid core sits ~3 % above its box centre, so the text is nudged
-   up to look centred; tilted slightly, as in Figma. */
-.lead > span {
-    display: inline-block;
-    translate: 0 -4px;
-    rotate: -2deg;
-}
-
-/* Fairy-tale reveal: each letter fades in from a white blur, one after another. */
-.char {
-    animation: glimmer 700ms ease-out calc(900ms + var(--ch) * 22ms) backwards;
-}
-
-@keyframes glimmer {
-    from {
-        opacity: 0;
-        filter: blur(4px);
-        text-shadow: 0 0 14px #fff, 0 0 4px #fff;
-    }
-    55% {
-        opacity: 1;
-        filter: blur(0);
-        text-shadow: 0 0 10px #fff, 0 0 2px #fff;
-    }
-}
-
-/* Tiny white four-point stars: a burst while the text appears, then an
-   occasional soft twinkle. Visible against the photo around the patch. */
-.sparkle {
-    position: absolute;
-    width: var(--size);
-    height: var(--size);
-    translate: -50% -50%;
-    pointer-events: none;
-    opacity: 0;
-    animation: twinkle var(--cycle) ease-in-out var(--delay) infinite;
-}
-
-.sparkle::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: #fff;
-    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
-}
-
-.sparkle::after {
-    content: "";
-    position: absolute;
-    inset: 25%;
-    border-radius: 50%;
-    box-shadow: 0 0 calc(var(--size) * 0.8) calc(var(--size) * 0.2) rgb(255 255 255 / 0.7);
-}
-
-@keyframes twinkle {
-    0%, 40%, 100% {
-        opacity: 0;
-        scale: 0.3;
-        rotate: 0deg;
-        translate: -50% -50%;
-    }
-    20% {
-        opacity: 0.95;
-        scale: 1;
-        rotate: 45deg;
-        translate: -50% calc(-50% - 6px);
-    }
-}
-
-.lead::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: #F9F6EF;
-    -webkit-mask: url("@/assets/waterbrush.webp") center / 100% 100% no-repeat;
-    mask: url("@/assets/waterbrush.webp") center / 100% 100% no-repeat;
-    /* painted on with one brush stroke before the letters appear */
-    animation: paint 700ms cubic-bezier(0.3, 0, 0.2, 1) 0.5s backwards;
-}
-
-@keyframes paint {
-    from {
-        clip-path: inset(0 100% 0 0);
-        opacity: 0.4;
-    }
 }
 
 /* Soft specks of light drifting up through the scene, behind the card. */
@@ -415,19 +319,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .char {
-        animation: none;
-    }
-
-    .sparkle {
-        display: none;
-    }
-
     .heading img,
     .stage,
     .footer,
     .page::before,
-    .lead::before,
     .mote,
     .page:not([data-open], [data-dragging]) .stage,
     .page:not([data-open], [data-dragging]) .cover {
@@ -560,6 +455,7 @@
 .front::before,
 .front::after {
     content: "";
+    visibility: var(--fades, visible);
     position: absolute;
     left: calc(var(--w) * 0.0404);
     right: calc(var(--w) * 0.0404);

@@ -15,19 +15,11 @@ import SummaryPage from "./pages/SummaryPage";
 import WeddingPage from "./pages/WeddingPage";
 import styles from "./Invitation.module.css";
 
-const LEAD = "Pozývame vás na našu svadbu";
-// Sparkles around the lead line: [left %, top %, size px, delay s, cycle s].
-const SPARKLES = [
-    [6, 18, 10, 0.9, 4.2], [14, 82, 7, 1.3, 5.1], [24, 6, 8, 1.8, 4.6], [33, 94, 6, 1.1, 5.8],
-    [45, 2, 11, 1.5, 4.9], [52, 96, 8, 2.1, 5.4], [63, 8, 7, 1.0, 5.0], [71, 90, 10, 1.7, 4.4],
-    [82, 14, 9, 1.2, 5.6], [92, 70, 7, 1.9, 4.8], [97, 34, 8, 2.3, 5.2], [2, 58, 7, 2.0, 5.9],
-    [38, 50, 6, 1.4, 6.2], [66, 46, 6, 2.2, 6.6],
-] as const;
 
 const PANELS = 7; // Svadba, Občerstvenie, Pohoda, Účasť, Stravovanie, Deti, Súhrn / odmietnutie
 const LOGO_SCALE = 1.4; // closed logo size relative to the open one
-const GAP = 12; // closed card's minimum distance from the logo
-const TUCK = 0.35; // share of the footer's height the closed card reaches under
+const GAP = 12; // closed card's distance from the logo
+const K_MAX = 0.86; // closed card at most this size of the open page: tilted, it must keep clear of the screen edges
 const DRAG_OPEN = 0.1; // let go past this progress and it opens, else it falls shut
 // Specks of light rising behind the card: [left %, size px, delay s, duration s, sway px, opacity].
 const MOTES = [
@@ -47,6 +39,7 @@ export default function Invitation() {
     // snapping live, the browser chases the moving panels and scrolls on its own.
     const [ready, setReady] = useState(false);
     const [rsvp, setRsvp] = useState<Rsvp>(emptyRsvp);
+    const [dragging, setDragging] = useState(false); // a finger holds the opening (--p inline)
     // The page is laid out for the open state. The closed card is the same panel
     // scaled down (--k) and shifted (--ty) into the gap between the enlarged logo
     // and the footer overlay; opening animates only transforms back to none.
@@ -65,9 +58,9 @@ export default function Invitation() {
         };
         const fit = () => {
             const top = topIn(logo) + logo.offsetHeight * LOGO_SCALE + GAP;
-            const bottom = topIn(footer) + footer.offsetHeight * TUCK;
+            const bottom = topIn(footer);
             const h = panel.offsetHeight;
-            const k = Math.min(1, (bottom - top) / h);
+            const k = Math.min(K_MAX, (bottom - top) / h);
             main.style.setProperty("--logo-s", String(LOGO_SCALE));
             main.style.setProperty("--k", String(k));
             main.style.setProperty("--ty", `${(top + bottom) / 2 - (topIn(panel) + h / 2)}px`);
@@ -79,13 +72,13 @@ export default function Invitation() {
     }, []);
 
     useEffect(() => {
-        if (!open) return;
+        if (!open || ready || dragging) return;
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setReady(true);
-        // Safety net: if the last panel's transitionend never arrives (some in-app
+        // Safety net: if the transitionend of --p never arrives (some in-app
         // browsers drop it), pages would stay 3D, unclipped and untouchable.
         const t = setTimeout(() => setReady(true), 3000);
         return () => clearTimeout(t);
-    }, [open]);
+    }, [open, ready, dragging]);
 
     // A wheel / trackpad gesture opens it; the button covers keyboard and click.
     useEffect(() => {
@@ -98,7 +91,6 @@ export default function Invitation() {
     // Dragging leftwards anywhere on the closed screen opens the invitation as far
     // as the finger has gone (--p, see the CSS); letting go finishes the move one
     // way or the other. A tap without movement opens it too (stage onClick).
-    const [dragging, setDragging] = useState(false);
     const drag = useRef<{ x: number; width: number; p: number; moved: boolean } | null>(null);
     const dragged = useRef(false); // swallows the click that follows a drag
 
@@ -129,6 +121,68 @@ export default function Invitation() {
         setDragging(false);
         if (d.p > DRAG_OPEN) setOpen(true);
     };
+    // On page 1, a swipe to the right folds the invitation back up, following the
+    // finger the same way. Touch events, not pointer events: the strip is a native
+    // scroller, and a pan it claims would cancel the pointer stream.
+    useEffect(() => {
+        if (!open) return;
+        const main = mainRef.current!;
+        const strip = main.querySelector<HTMLElement>(`.${styles.strip}`)!;
+        let start: { x: number; y: number; width: number } | null = null;
+        let p = -1; // -1: not (yet) closing
+
+        const begin = (x: number, y: number) => {
+            p = -1;
+            // Only unfolded and with page 1 in view (the strip scrolled to its start).
+            const onFirst = main.hasAttribute("data-ready") && strip.scrollLeft < 4;
+            start = onFirst ? { x, y, width: main.querySelector(`.${styles.cover}`)!.getBoundingClientRect().width } : null;
+        };
+        const move = (x: number, y: number, e: Event) => {
+            if (!start) return;
+            const dx = x - start.x;
+            const dy = y - start.y;
+            if (p < 0) {
+                if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+                // Anything but a rightward swipe stays a normal scroll.
+                if (dx <= 0 || Math.abs(dx) < Math.abs(dy) * 1.2) return void (start = null);
+                dragged.current = true;
+                setReady(false);
+                setDragging(true);
+            }
+            if (e.cancelable) e.preventDefault();
+            p = 0.45 * Math.min(1, Math.max(0, 1 - dx / start.width));
+            main.style.setProperty("--p", String(p));
+        };
+        const end = () => {
+            if (start && p >= 0) {
+                setDragging(false);
+                if (p < 0.45 - DRAG_OPEN) setOpen(false); // else it springs back open
+            }
+            start = null;
+        };
+
+        const onTouchStart = (e: TouchEvent) => begin(e.touches[0].clientX, e.touches[0].clientY);
+        const onTouchMove = (e: TouchEvent) => move(e.touches[0].clientX, e.touches[0].clientY, e);
+        const onMouseDown = (e: globalThis.PointerEvent) => e.pointerType === "mouse" && begin(e.clientX, e.clientY);
+        const onMouseMove = (e: globalThis.PointerEvent) => e.pointerType === "mouse" && move(e.clientX, e.clientY, e);
+        strip.addEventListener("touchstart", onTouchStart, { passive: true });
+        strip.addEventListener("pointerdown", onMouseDown);
+        addEventListener("touchmove", onTouchMove, { passive: false });
+        addEventListener("pointermove", onMouseMove);
+        addEventListener("touchend", end);
+        addEventListener("touchcancel", end);
+        addEventListener("pointerup", end);
+        return () => {
+            strip.removeEventListener("touchstart", onTouchStart);
+            strip.removeEventListener("pointerdown", onMouseDown);
+            removeEventListener("touchmove", onTouchMove);
+            removeEventListener("pointermove", onMouseMove);
+            removeEventListener("touchend", end);
+            removeEventListener("touchcancel", end);
+            removeEventListener("pointerup", end);
+        };
+    }, [open]);
+
     // Hand --p back to the stylesheet in the same commit that drops data-dragging,
     // so the transition starts from where the finger left it.
     useLayoutEffect(() => {
@@ -213,24 +267,6 @@ export default function Invitation() {
             </div>
 
             <footer className={styles.footer} aria-hidden={open}>
-                {/* Letters appear one by one with a soft glow, white sparkles twinkle around. */}
-                <p className={styles.lead} aria-label={LEAD}>
-                    <span aria-hidden="true">
-                        {[...LEAD].map((c, i) => (
-                            <span key={i} className={styles.char} style={{ "--ch": i } as CSSProperties}>
-                                {c}
-                            </span>
-                        ))}
-                    </span>
-                    {SPARKLES.map(([x, y, size, delay, cycle], i) => (
-                        <i
-                            key={i}
-                            className={styles.sparkle}
-                            aria-hidden="true"
-                            style={{ left: `${x}%`, top: `${y}%`, "--size": `${size}px`, "--delay": `${delay}s`, "--cycle": `${cycle}s` } as CSSProperties}
-                        />
-                    ))}
-                </p>
                 {/* Visible only on keyboard focus; touch and mouse users swipe or click the card. */}
                 <button className={styles.srOnly} onClick={() => setOpen(true)} tabIndex={open ? -1 : 0}>
                     Otvoriť pozvánku
