@@ -354,6 +354,60 @@
     box-shadow: inset -10px 0 12px -10px rgb(60 40 30 / 0.25), var(--shadow);
 }
 
+/* Watercolour washes on each page (see Wash): very pale, under the frame and
+   text, clipped by the card. Each one slowly swells, turns and drifts; with
+   two blobs per wash out of step, the outline seems to bleed and change. */
+.wash {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.wash i {
+    position: absolute;
+    width: 95%;
+    aspect-ratio: 1;
+    background: center / contain no-repeat;
+    animation: bleed 17s ease-in-out infinite alternate;
+}
+
+/* top right and bottom left; data-flip mirrors to top left and bottom right */
+.wash i:first-child {
+    top: -22%;
+    right: -38%;
+}
+
+.wash i:last-child {
+    bottom: -20%;
+    left: -40%;
+    animation-duration: 21s;
+    animation-delay: -7s;
+}
+
+.wash[data-flip] {
+    scale: -1 1;
+}
+
+@keyframes bleed {
+    0% {
+        transform: rotate(0deg) scale(1);
+    }
+    50% {
+        transform: rotate(9deg) scale(1.08) translate(-2%, 3%);
+    }
+    100% {
+        transform: rotate(-6deg) scale(0.96) translate(3%, -2%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wash i {
+        animation: none;
+    }
+}
+
 /* The cover's outside: the illustrated front of the printed invitation. */
 .coverArt {
     position: absolute;

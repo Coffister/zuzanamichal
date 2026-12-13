@@ -4,6 +4,9 @@ import coverFront from "@/assets/cover-front.webp";
 import finger from "@/assets/finger.webp";
 import rings from "@/assets/rings.webp";
 import letters from "@/assets/zm-letters.svg";
+import wash1 from "@/assets/wash-1.webp";
+import wash2 from "@/assets/wash-2.webp";
+import wash3 from "@/assets/wash-3.webp";
 import { emptyRsvp, type Rsvp } from "@/features/rsvp/types";
 import AttendancePage from "./pages/AttendancePage";
 import ComfortPage from "./pages/ComfortPage";
@@ -284,10 +287,10 @@ function Panel({ i, pages }: { i: number; pages: ReactNode[] }) {
             // --s: fold direction, alternating like an accordion (page 3 folds back, page 4 forward, ...)
             style={{ "--i": i, "--s": i % 2 ? -1 : 1 } as CSSProperties}
         >
-            <Faces label={`Strana ${i + 1}`} front={pages[i]} />
+            <Faces n={i + 1} front={pages[i]} />
             {i === 1 && (
                 <div className={`${styles.panel} ${styles.cover}`}>
-                    <Faces label="Strana 1" front={pages[0]} back={
+                    <Faces n={1} front={pages[0]} back={
                             <>
                                 <img className={styles.coverArt} src={coverFront} alt="" />
                                 {/* Swipe hint on the closed card; goes with the cover as it opens. */}
@@ -301,10 +304,24 @@ function Panel({ i, pages }: { i: number; pages: ReactNode[] }) {
     );
 }
 
-function Faces({ label, front, back }: { label: string; front?: ReactNode; back?: ReactNode }) {
+const WASHES = [wash1, wash2, wash3];
+
+// Two pale blue watercolour washes per page, as on the printed cover: diagonal
+// corners, alternating page to page, each slowly breathing so its edge shifts.
+function Wash({ n }: { n: number }) {
+    return (
+        <div className={styles.wash} data-flip={n % 2 === 0 || undefined} aria-hidden="true">
+            <i style={{ backgroundImage: `url(${WASHES[n % 3]})` }} />
+            <i style={{ backgroundImage: `url(${WASHES[(n + 1) % 3]})` }} />
+        </div>
+    );
+}
+
+function Faces({ n, front, back }: { n: number; front?: ReactNode; back?: ReactNode }) {
     return (
         <>
-            <section className={styles.front} aria-label={label}>
+            <section className={styles.front} aria-label={`Strana ${n}`}>
+                <Wash n={n} />
                 <Frame />
                 <span className={styles.seal}>
                     <img className={styles.rings} src={rings} alt="" />
