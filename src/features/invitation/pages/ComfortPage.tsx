@@ -13,7 +13,7 @@ export default function ComfortPage({ onNext }: { onNext: () => void }) {
                 <h2 className={styles.title}>{comfort.title}</h2>
             </header>
             <p className={styles.intro}>{comfort.intro}</p>
-            <ul className={styles.menu}>
+            <ul className={`${styles.menu} ${styles.big}`}>
                 {comfort.activities.map(({ time, label, icon, detail, wide }) => (
                     <li key={label} className={wide ? styles.wide : undefined}>
                         <img src={icon} alt="" />

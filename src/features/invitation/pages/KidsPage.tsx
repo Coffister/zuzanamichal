@@ -45,7 +45,7 @@ export default function KidsPage({ rsvp, setRsvp, onNext }: Props) {
                 <h2 className={styles.title}>{kids.title}</h2>
             </header>
             <p className={styles.intro}>{kids.intro}</p>
-            <ul className={styles.menu}>
+            <ul className={`${styles.menu} ${styles.big}`}>
                 {kids.activities.map(({ label, icon, detail }) => (
                     <li key={label}>
                         <img src={icon} alt="" />

@@ -451,6 +451,12 @@
     object-fit: contain;
 }
 
+/* Pohoda and kids: bigger illustrations than the food icons */
+.menu.big img {
+    width: 96px;
+    height: 96px;
+}
+
 .foodForm {
     align-self: stretch;
     margin-top: 27.5px;
