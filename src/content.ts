@@ -2,6 +2,10 @@
 import comfortCasino from "@/assets/comfort-casino.webp";
 import comfortGents from "@/assets/comfort-gents.webp";
 import comfortLadies from "@/assets/comfort-ladies.webp";
+import kidsAnimators from "@/assets/kids-animators.webp";
+import kidsCastle from "@/assets/kids-castle.webp";
+import kidsFacepaint from "@/assets/kids-facepaint.webp";
+import kidsMascots from "@/assets/kids-mascots.webp";
 import foodPasta from "@/assets/food-pasta.webp";
 import foodPizza from "@/assets/food-pizza.webp";
 import foodSalad from "@/assets/food-salad.webp";
@@ -63,11 +67,11 @@ export const content = {
         title: "Idem s deťmi",
         intro: "Aj najmenší si svadbu užijú. Kým sa vy bavíte, o deti sa postarajú animátori.",
         activities: [
-            { label: "Animátori", detail: "hry a program celé popoludnie" },
-            { label: "Maskoti", detail: "rozprávkové postavičky na fotky aj objatie" },
-            { label: "Skákací hrad", detail: "pre malých aj trochu väčších" },
-            { label: "Maľovanie na tvár", detail: "motýle, tigre aj superhrdinovia" },
-        ],
+            { label: "Animátori", icon: kidsAnimators, detail: "hry a program celé popoludnie" },
+            { label: "Maskoti", icon: kidsMascots, detail: "rozprávkové postavičky na fotky aj objatie" },
+            { label: "Skákací hrad", icon: kidsCastle, detail: "pre malých aj trochu väčších" },
+            { label: "Maľovanie na tvár", icon: kidsFacepaint, detail: "motýle, tigre aj superhrdinovia" },
+        ] as { label: string; icon: string; detail: string }[],
         question: "Prídete s deťmi?",
         why: "Vek potrebujeme kvôli animátorom a detskému menu. Mená detí netreba.",
     },
