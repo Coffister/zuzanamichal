@@ -1,4 +1,7 @@
 
+import comfortCasino from "@/assets/comfort-casino.webp";
+import comfortGents from "@/assets/comfort-gents.webp";
+import comfortLadies from "@/assets/comfort-ladies.webp";
 import foodPasta from "@/assets/food-pasta.webp";
 import foodPizza from "@/assets/food-pizza.webp";
 import foodSalad from "@/assets/food-salad.webp";
@@ -48,12 +51,12 @@ export const content = {
     comfort: {
         title: "Pohoda",
         intro: "Okrem tanca sme pre vás pripravili pár kútikov na zábavu aj oddych.",
+        // Same layout as the food menu; wide: spans both columns.
         activities: [
-            { time: "od 19:00", title: "Svadobné kasíno", text: "Ruleta a blackjack o žetóny. Hrá sa len pre radosť." },
-            { time: "od 19:00", title: "Pánsky kútik", text: "Ochutnávka whisky a rumu, cigary na terase." },
-            { time: "od 19:00", title: "Dámsky kútik", text: "Prosecco, glitter bar a rýchla oprava účesu či líčenia." },
-            { time: "od 20:00", title: "Fotokútik", text: "Rekvizity a okamžité fotky, ktoré si odnesiete domov." },
-        ],
+            { time: "od 19:00", label: "Pánsky kútik", icon: comfortGents, detail: "ochutnávka whisky a rumu, cigary na terase" },
+            { time: "od 19:00", label: "Dámsky kútik", icon: comfortLadies, detail: "prosecco, glitter bar a rýchla oprava účesu či líčenia" },
+            { time: "od 19:00", label: "Svadobné kasíno", icon: comfortCasino, detail: "ruleta a blackjack o žetóny, hrá sa len pre radosť", wide: true },
+        ] as { time: string; label: string; icon: string; detail: string; wide?: boolean }[],
     },
     // PLACEHOLDER: the kids' programme is a draft until the couple confirms it.
     kids: {

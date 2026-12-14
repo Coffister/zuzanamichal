@@ -433,6 +433,14 @@
     color: var(--ink-muted);
 }
 
+/* Pohoda: when it starts, between the icon and the name */
+.menu .time {
+    margin-bottom: -6px;
+    font-family: "Gloock", Georgia, serif;
+    font-size: 13px;
+    color: var(--ink-muted);
+}
+
 .menu .wide {
     grid-column: 1 / -1;
 }
@@ -494,48 +502,6 @@ select.note:has(option[value=""]:checked) {
 /* ---------- Pohoda ---------- */
 
 /* A little programme: time, then the corner's name and one line, rows split by a faint rule. */
-.agenda {
-    align-self: stretch;
-    margin: 20px 0 0;
-    padding: 0;
-    list-style: none;
-    text-align: left;
-}
-
-.agenda li {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 2px 14px;
-    padding: 14px 0;
-    border-top: 1px solid var(--line);
-}
-
-.agenda li:last-child {
-    border-bottom: 1px solid var(--line);
-}
-
-.agendaTime {
-    grid-row: span 2;
-    padding-top: 2px;
-    font-family: "Gloock", Georgia, serif;
-    font-size: 15px;
-    letter-spacing: 0;
-    color: var(--accent);
-}
-
-.agenda h3 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 400;
-    color: var(--accent);
-}
-
-.agenda p {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink-muted);
-}
-
 /* ---------- Motion ---------- */
 
 /* Collapse: height animates through grid rows 0fr ↔ 1fr; content fades and
