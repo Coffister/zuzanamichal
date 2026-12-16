@@ -162,6 +162,31 @@
     visibility: hidden;
 }
 
+/* Dreamy light over everything: a soft white glow creeping in from the screen
+   edges, a slow breathing light from above, and fine film grain. Pre-made
+   tiles and gradients, no blend modes or filters: cheap on phones. */
+.page::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    background:
+        url("@/assets/grain.webp") 0 0 / 80px,
+        radial-gradient(120% 60% at 50% -8%, rgb(255 251 242 / 0.5), rgb(255 251 242 / 0) 60%);
+    box-shadow: inset 0 0 14vmin 3vmin rgb(255 250 243 / 0.55);
+    animation: breathe 9s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+    from {
+        opacity: 0.85;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
 /* Soft specks of light drifting up through the scene, behind the card. */
 .mote {
     position: absolute;
@@ -371,6 +396,7 @@
     .stage,
     .footer,
     .page::before,
+    .page::after,
     .mote,
     .page:not([data-open], [data-dragging], [data-finale]) .stage,
     .page:not([data-open], [data-dragging], [data-finale]) .cover {
@@ -382,7 +408,7 @@
 .back {
     position: absolute;
     inset: 0;
-    background: var(--paper);
+    background: url("@/assets/paper.webp") 0 0 / 192px, var(--paper); /* linen paper (tools/paper-texture.py) */
     backface-visibility: hidden;
     box-shadow: var(--shadow);
 }
