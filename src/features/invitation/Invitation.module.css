@@ -147,26 +147,36 @@
     opacity: calc(1 - var(--c) * 2.5);
 }
 
-/* The invitation line under the closed card: white like the names, with a
-   soft warm shadow to lift it off the photo. */
+/* The invitation line under the closed card, on a slip of frosted vellum so
+   it reads over any part of the photo; lavender like the card's headings. */
+.tag {
+    padding: 10px 26px 12px;
+    border-radius: 4px;
+    background: rgb(250 247 239 / 0.72);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 1px 2px rgb(60 40 30 / 0.08), 0 8px 24px rgb(60 40 30 / 0.12);
+    animation: enter 1000ms var(--ease) 1500ms backwards;
+}
+
 .invite,
 .when {
     margin: 0;
-    color: #fff;
+    color: #7275A6;
     text-align: center;
-    text-shadow: 0 1px 2px rgb(90 60 40 / 0.4), 0 0 20px rgb(90 60 40 / 0.35);
 }
 
 /* Script like the names above, so the two frame the card. */
 .invite {
     font-family: var(--font-script);
-    font-size: 40px;
+    font-size: 36px;
     line-height: 1;
 }
 
 .when {
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 0.24em;
+    color: #6b6258;
     text-transform: uppercase;
 }
 
@@ -356,14 +366,6 @@
 }
 
 /* After the names have written themselves in. */
-.invite {
-    animation: enter 1000ms var(--ease) 1500ms backwards;
-}
-
-.when {
-    animation: enter 1000ms var(--ease) 1800ms backwards;
-}
-
 /* While closed, the card floats gently and every few seconds the cover lifts
    a little at its free edge, as if about to open. */
 @keyframes float {
@@ -408,8 +410,7 @@
 @media (prefers-reduced-motion: reduce) {
     .heading img,
     .stage,
-    .invite,
-    .when,
+    .tag,
     .page::before,
     .mote,
     .page:not([data-open], [data-dragging], [data-finale]) .stage,
