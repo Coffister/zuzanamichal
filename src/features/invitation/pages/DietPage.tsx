@@ -1,5 +1,4 @@
 import { useState } from "react";
-import flower from "@/assets/flower.webp";
 import { content } from "@/content";
 import type { Guest, Rsvp } from "@/features/rsvp/types";
 import Collapse from "./Collapse";
@@ -40,7 +39,6 @@ export default function DietPage({ rsvp, setRsvp, onNext }: Props) {
             </header>
 
             <p className={styles.intro}>{diet.intro}</p>
-            <img className={styles.ornament} src={flower} alt="" />
 
             <form className={`${styles.form} ${styles.foodForm}`} onSubmit={(e) => (e.preventDefault(), onNext())}>
                 <fieldset className={styles.field}>

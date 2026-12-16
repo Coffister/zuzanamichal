@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import check from "@/assets/check.svg";
-import flower from "@/assets/flower.webp";
 import { newGuest, type Rsvp } from "@/features/rsvp/types";
 import Collapse from "./Collapse";
 import NextButton from "./NextButton";
@@ -82,7 +81,6 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
             <header className={styles.header}>
                 <h2 className={styles.title}>Kto bude pri tom?</h2>
                 <p className={styles.subtitle}>Napíšte nám, kto s nami príde osláviť náš veľký deň.</p>
-                <img className={styles.ornament} src={flower} alt="" />
             </header>
 
             {/* A name typed but not yet ✓-ed still counts on "Ďalej". */}

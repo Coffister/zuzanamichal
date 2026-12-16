@@ -1,5 +1,4 @@
 import { useState } from "react";
-import flower from "@/assets/flower.webp";
 import { content } from "@/content";
 import { dietLabels, type Guest, type Rsvp } from "@/features/rsvp/types";
 import { ageLabel } from "./KidsPage";
@@ -59,7 +58,6 @@ export default function SummaryPage({ rsvp, setRsvp, edit, onDone }: Props) {
                 <h2 className={styles.title}>{summary.title}</h2>
             </header>
             <p className={styles.intro}>{summary.intro}</p>
-            <img className={styles.ornament} src={flower} alt="" />
 
             <dl className={styles.summary}>
                 {rows.map((r) => (

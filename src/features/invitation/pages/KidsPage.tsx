@@ -1,5 +1,4 @@
 import { useState } from "react";
-import flower from "@/assets/flower.webp";
 import { content } from "@/content";
 import { newGuest, type Guest, type Rsvp } from "@/features/rsvp/types";
 import Collapse from "./Collapse";
@@ -54,7 +53,6 @@ export default function KidsPage({ rsvp, setRsvp, onNext }: Props) {
                     </li>
                 ))}
             </ul>
-            <img className={styles.ornament} src={flower} alt="" />
 
             <form className={`${styles.form} ${styles.foodForm}`} onSubmit={(e) => (e.preventDefault(), onNext())}>
                 <fieldset className={styles.field}>
