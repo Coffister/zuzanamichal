@@ -21,6 +21,12 @@ export const content = {
         mapUrl: "https://www.google.com/maps/search/?api=1&query=Vinum+Vivo+Nevidzany",
     },
 
+    // Under the closed invitation on the first screen.
+    cover: {
+        invite: "Pozývame vás",
+        when: "na našu svadbu · 24. 7. 2027",
+    },
+
     wedding: {
         title: "Milí svadobčania",
         intro: [

@@ -1,3 +1,4 @@
+import { content } from "@/content";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import textmark from "@/assets/zm-textmark.svg";
 import coverFront from "@/assets/cover-front.webp";
@@ -299,6 +300,8 @@ export default function Invitation() {
             </div>
 
             <footer className={styles.footer} aria-hidden={open}>
+                <p className={styles.invite}>{content.cover.invite}</p>
+                <p className={styles.when}>{content.cover.when}</p>
                 {/* Visible only on keyboard focus; touch and mouse users swipe or click the card. */}
                 <button className={styles.srOnly} onClick={() => setOpen(true)} tabIndex={open ? -1 : 0}>
                     Otvoriť pozvánku
