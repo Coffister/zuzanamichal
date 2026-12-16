@@ -1,5 +1,6 @@
 import { content } from "@/content";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import inviteRings from "@/assets/invite-rings.webp";
 import textmark from "@/assets/zm-textmark.svg";
 import coverFront from "@/assets/cover-front.webp";
 import finger from "@/assets/finger.webp";
@@ -301,6 +302,7 @@ export default function Invitation() {
 
             <footer className={styles.footer} aria-hidden={open}>
                 <div className={styles.tag}>
+                    <img className={styles.tagRings} src={inviteRings} alt="" />
                     <p className={styles.invite}>{content.cover.invite}</p>
                     <p className={styles.when}>{content.cover.when}</p>
                 </div>

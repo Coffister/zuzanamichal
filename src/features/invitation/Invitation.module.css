@@ -147,37 +147,50 @@
     opacity: calc(1 - var(--c) * 2.5);
 }
 
-/* The invitation line under the closed card, on a slip of frosted vellum so
-   it reads over any part of the photo; lavender like the card's headings. */
+/* The invitation line under the closed card (Figma "Svadba landing"): lavender
+   lettering on a white dry-brush stroke, the rings sitting on its top edge. */
 .tag {
-    padding: 10px 26px 12px;
-    border-radius: 4px;
-    background: rgb(250 247 239 / 0.72);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 1px 2px rgb(60 40 30 / 0.08), 0 8px 24px rgb(60 40 30 / 0.12);
+    position: relative;
+    width: 260px;
+    aspect-ratio: 864 / 401;
+    margin-bottom: 4px;
+    background: url("@/assets/invite-brush.webp") center / contain no-repeat;
     animation: enter 1000ms var(--ease) 1500ms backwards;
+}
+
+.tagRings {
+    position: absolute;
+    left: 50%;
+    top: -3%;
+    width: 20%;
+    translate: -50% 0;
 }
 
 .invite,
 .when {
+    position: absolute;
+    left: 0;
+    right: 0;
     margin: 0;
     color: #7275A6;
     text-align: center;
+    white-space: nowrap;
 }
 
-/* Script like the names above, so the two frame the card. */
 .invite {
+    top: 30%;
     font-family: var(--font-script);
     font-size: 36px;
     line-height: 1;
+    letter-spacing: 0.05em;
+    rotate: -3deg;
 }
 
 .when {
-    font-size: 11px;
-    letter-spacing: 0.24em;
-    color: #6b6258;
-    text-transform: uppercase;
+    top: 64%;
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: 0.05em;
 }
 
 /* No paper fades while closed: they'd show through onto the illustrated cover. */
@@ -203,7 +216,7 @@
     inset: 0;
     z-index: 10;
     pointer-events: none;
-    box-shadow: inset 0 0 10vmin 1vmin rgb(255 248 238 / 0.3);
+    box-shadow: inset 0 1px 24px 8px #fff; /* the white inner glow of the Figma frame */
 }
 
 /* Soft specks of light drifting up through the scene, behind the card. */

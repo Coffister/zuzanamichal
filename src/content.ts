@@ -23,8 +23,8 @@ export const content = {
 
     // Under the closed invitation on the first screen.
     cover: {
-        invite: "Pozývame vás",
-        when: "na našu svadbu · 24. 7. 2027",
+        invite: "Pozývame Vás",
+        when: "na našu svadbu",
     },
 
     wedding: {
