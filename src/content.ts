@@ -89,10 +89,15 @@ export const content = {
         unanswered: "Najprv nám povedzte, či prídete.",
     },
     // Back of the closed invitation, shown once the answer is sent.
+    sendFailed: "Odpoveď sa nepodarilo odoslať. Skontrolujte pripojenie a skúste to znova.",
     rear: {
         title: "Ďakujeme!",
         coming: "Tešíme sa na vás.",
-        reopen: "Otvoriť pozvánku",
+        reopen: "Upraviť odpoveď",
+        // the edit link, for changing the answer from another device
+        linkIntro: "Odpoveď môžete kedykoľvek zmeniť aj z iného zariadenia cez tento odkaz:",
+        copyLink: "Skopírovať odkaz",
+        copied: "Skopírované",
     },
     decline: {
         title: "Budete chýbať",

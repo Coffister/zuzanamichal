@@ -1,9 +1,9 @@
-import { useState } from "react";
 import { content } from "@/content";
 import { dietLabels, type Guest, type Rsvp } from "@/features/rsvp/types";
 import { ageLabel } from "./KidsPage";
 import NextButton from "./NextButton";
 import Signature from "./Signature";
+import { useSend } from "./useSend";
 import styles from "./Page.module.css";
 
 interface Props {
@@ -20,12 +20,10 @@ const dietText = (g: Guest) => [...g.diets.map((d) => dietLabels[d].toLowerCase(
 // Last page for guests who are coming: everything at a glance with a way back to
 // each part, consent when diets were given, then the name signs itself.
 export default function SummaryPage({ rsvp, setRsvp, edit, onDone }: Props) {
-    // ponytail: no backend yet, "sent" is local; Supabase insert goes in confirm().
-    const [sent, setSent] = useState(false);
+    const { name, send, busy, sent, failed } = useSend(rsvp, setRsvp, onDone);
     const adults = rsvp.guests.filter((g) => !g.isChild);
     const kids = rsvp.guests.filter((g) => g.isChild);
     const withDiets = rsvp.guests.filter((g) => dietText(g));
-    const name = rsvp.guests[0].name.trim();
 
     if (rsvp.attending !== true)
         return (
@@ -45,12 +43,6 @@ export default function SummaryPage({ rsvp, setRsvp, edit, onDone }: Props) {
         { label: "Deti", value: kids.length ? `${kids.length} (${kids.map((k) => ageLabel(k.childAge ?? 0)).join(", ")})` : "bez detí", onEdit: edit.kids },
         { label: "Strava", value: withDiets.length ? withDiets.map((g, n) => `${g.name.trim() || `${n + 1}. dieťa`}: ${dietText(g)}`).join("; ") : "bez obmedzení", onEdit: edit.diet },
     ];
-
-    const confirm = () => {
-        setRsvp((r) => ({ ...r, signedName: name }));
-        setSent(true);
-        onDone();
-    };
 
     return (
         <div className={`${styles.page} ${styles.compact} ${styles.wedding}`}>
@@ -73,7 +65,7 @@ export default function SummaryPage({ rsvp, setRsvp, edit, onDone }: Props) {
                 ))}
             </dl>
 
-            <form className={`${styles.form} ${styles.foodForm}`} onSubmit={(e) => (e.preventDefault(), confirm())}>
+            <form className={`${styles.form} ${styles.foodForm}`} onSubmit={(e) => (e.preventDefault(), send())}>
                 {withDiets.length > 0 && !sent && (
                     <label className={styles.consent}>
                         <input type="checkbox" required checked={rsvp.consent} onChange={(e) => setRsvp((r) => ({ ...r, consent: e.target.checked }))} />
@@ -85,8 +77,9 @@ export default function SummaryPage({ rsvp, setRsvp, edit, onDone }: Props) {
 
 
                 {/* Stays mounted once sent: hidden, it keeps the signature clear of the bottom fade. */}
-                <NextButton type="submit" show={!sent && (withDiets.length === 0 || rsvp.consent)}>
-                    {summary.confirm}
+                {failed && <p className={styles.error}>{content.sendFailed}</p>}
+                <NextButton type="submit" disabled={busy} show={!sent && (withDiets.length === 0 || rsvp.consent)}>
+                    {busy ? "Odosielam…" : summary.confirm}
                 </NextButton>
             </form>
         </div>

@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { content } from "@/content";
 import type { Rsvp } from "@/features/rsvp/types";
 import NextButton from "./NextButton";
 import Signature from "./Signature";
+import { useSend } from "./useSend";
 import styles from "./Page.module.css";
 
 interface Props {
@@ -16,15 +16,7 @@ const { title, text } = content.decline;
 // Last page for guests who answered "Neprídem": an optional note, then the name
 // signs itself.
 export default function DeclinePage({ rsvp, setRsvp, onDone }: Props) {
-    // ponytail: no backend yet, "sent" is local; Supabase insert goes in the submit.
-    const [sent, setSent] = useState(false);
-    const name = rsvp.guests[0].name.trim();
-
-    const send = () => {
-        setRsvp((r) => ({ ...r, signedName: name }));
-        setSent(true);
-        onDone();
-    };
+    const { name, send, busy, sent, failed } = useSend(rsvp, setRsvp, onDone);
 
     return (
         <div className={`${styles.page} ${styles.compact} ${styles.wedding}`}>
@@ -41,8 +33,9 @@ export default function DeclinePage({ rsvp, setRsvp, onDone }: Props) {
 
                 <Signature name={name} signed={sent} />
 
-                <NextButton type="submit" show={!sent}>
-                    Odoslať a podpísať
+                {failed && <p className={styles.error}>{content.sendFailed}</p>}
+                <NextButton type="submit" disabled={busy} show={!sent}>
+                    {busy ? "Odosielam…" : "Odoslať a podpísať"}
                 </NextButton>
             </form>
         </div>

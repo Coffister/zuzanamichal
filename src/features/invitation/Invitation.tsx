@@ -9,6 +9,7 @@ import letters from "@/assets/zm-letters.svg";
 import wash1 from "@/assets/wash-1.webp";
 import wash2 from "@/assets/wash-2.webp";
 import wash3 from "@/assets/wash-3.webp";
+import { loadRsvp, rsvpToken } from "@/features/rsvp/api";
 import { emptyRsvp, type Rsvp } from "@/features/rsvp/types";
 import AttendancePage from "./pages/AttendancePage";
 import ComfortPage from "./pages/ComfortPage";
@@ -40,14 +41,27 @@ const MOTES = [
 // Hinges are nested elements, so unfolding is just each one rotating back to 0°.
 // Once open, the strip is a native scroll-snap row: the "camera" is the scroll.
 export default function Invitation() {
+    // A household that already answered (edit link, or this device) gets its
+    // answer back and lands on the back of the closed invitation.
+    const [initial, setInitial] = useState<Rsvp | null | undefined>(() => (rsvpToken() ? undefined : null));
+    useEffect(() => {
+        const token = rsvpToken();
+        if (token) loadRsvp(token).then(setInitial, () => setInitial(null));
+    }, []);
+    return initial === undefined ? <main className={styles.page} aria-busy="true" /> : <InvitationView initial={initial} />;
+}
+
+function InvitationView({ initial }: { initial: Rsvp | null }) {
     const [open, setOpen] = useState(false);
     // Scrolling (the camera) switches on only once unfolding is done; with
     // snapping live, the browser chases the moving panels and scrolls on its own.
     const [ready, setReady] = useState(false);
-    const [rsvp, setRsvp] = useState<Rsvp>(emptyRsvp);
+    const [rsvp, setRsvp] = useState<Rsvp>(initial ?? emptyRsvp);
     const [dragging, setDragging] = useState(false); // a finger holds the opening (--p inline)
     // Answer signed: the invitation folds shut and turns over to its back (RearPage).
-    const [finale, setFinale] = useState(false);
+    const [finale, setFinale] = useState(initial !== null);
+    // Bumped on reopening, so the last page mounts fresh (unsigned) for a new answer.
+    const [round, setRound] = useState(0);
     // The page is laid out for the open state. The closed card is the same panel
     // scaled down (--k) and shifted (--ty) into the gap between the enlarged logo
     // and the footer overlay; opening animates only transforms back to none.
@@ -255,9 +269,9 @@ export default function Invitation() {
     ];
     pages[PANELS - 1] =
         rsvp.attending === false ? (
-            <DeclinePage rsvp={rsvp} setRsvp={setRsvp} onDone={finish} />
+            <DeclinePage key={round} rsvp={rsvp} setRsvp={setRsvp} onDone={finish} />
         ) : (
-            <SummaryPage rsvp={rsvp} setRsvp={setRsvp} edit={{ attendance: () => goTo(4), diet: () => goTo(5), kids: () => goTo(6) }}
+            <SummaryPage key={round} rsvp={rsvp} setRsvp={setRsvp} edit={{ attendance: () => goTo(4), diet: () => goTo(5), kids: () => goTo(6) }}
                 onDone={finish}
             />
         );
@@ -293,7 +307,7 @@ export default function Invitation() {
                     <Panel i={1} pages={pages} rear={
                             // inert until shown; data-seen lets its lines haze in as it turns over (--lag)
                             <div className={`${styles.content} ${styles.rear}`} data-seen={finale || undefined} inert={!finale}>
-                                <RearPage attending={rsvp.attending === true} onReopen={() => setFinale(false)} />
+                                <RearPage attending={rsvp.attending === true} onReopen={() => (setFinale(false), setRound((n) => n + 1))} />
                             </div>
                         }
                     />

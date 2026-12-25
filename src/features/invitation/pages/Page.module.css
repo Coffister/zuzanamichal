@@ -742,3 +742,21 @@ select.note:has(option[value=""]:checked) {
     align-self: center;
     padding: 8px;
 }
+
+.error {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: #a33b3b;
+    text-align: center;
+}
+
+/* The edit link on the back: a quiet line and a copy button. */
+.linkNote {
+    margin: var(--spacing-lg) 0 0;
+    font-size: 12px;
+    color: var(--ink-muted);
+}
+
+.rear .copy {
+    margin-top: 2px;
+}
