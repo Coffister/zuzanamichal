@@ -1,11 +1,16 @@
 
 import comfortCasino from "@/assets/comfort-casino.webp";
+import comfortDarts from "@/assets/comfort-darts.webp";
+import comfortPhoto from "@/assets/comfort-photo.webp";
 import comfortGents from "@/assets/comfort-gents.webp";
 import comfortLadies from "@/assets/comfort-ladies.webp";
 import kidsAnimators from "@/assets/kids-animators.webp";
+import kidsCinema from "@/assets/kids-cinema.webp";
 import kidsCastle from "@/assets/kids-castle.webp";
 import kidsFacepaint from "@/assets/kids-facepaint.webp";
 import kidsMascots from "@/assets/kids-mascots.webp";
+import foodBarman from "@/assets/food-barman.webp";
+import foodCandy from "@/assets/food-candy.webp";
 import foodPasta from "@/assets/food-pasta.webp";
 import foodPizza from "@/assets/food-pizza.webp";
 import foodSalad from "@/assets/food-salad.webp";
@@ -52,14 +57,14 @@ export const content = {
     food: {
         title: "Občerstvenie",
         intro: "Kuchári budú všetko pripravovať a servírovať priamo pred vami. Tešiť sa môžete na:",
-        // wide: spans both columns (the highlight). No icon yet: shown without one.
+        // wide: spans both columns (the highlight). An item without an icon shows without one.
         menu: [
             { label: "Cestoviny", icon: foodPasta, detail: "4 druhy cestovín a 4 druhy omáčok" },
             { label: "Tradičná kuchyňa", icon: foodTraditional, detail: "rezne, steaky, mäso, zemiaky, ryža a grilovaná zelenina" },
             { label: "Streetfood", icon: foodStreet, detail: "mini burgery, hranolky, wrapy a hotdogy" },
             { label: "Šaláty", icon: foodSalad, detail: "rôzne šaláty aj pre tých najnáročnejších gurmánov" },
-            { label: "Barman", detail: "miešané drinky celý večer" },
-            { label: "Candy bar", detail: "sladkosti pre veľkých aj malých" },
+            { label: "Barman", icon: foodBarman, detail: "miešané drinky celý večer" },
+            { label: "Candy bar", icon: foodCandy, detail: "sladkosti pre veľkých aj malých" },
             { label: "Vlastná pizza", icon: foodPizza, detail: "upečte si ju sami v peci na drevo", wide: true },
         ] as { label: string; icon?: string; detail?: string; wide?: boolean }[],
     },
@@ -77,8 +82,8 @@ export const content = {
         activities: [
             { time: "od 19:00", label: "Pánsky kútik", icon: comfortGents, detail: "ochutnávka whisky a rumu, cigary na terase" },
             { time: "od 19:00", label: "Dámsky kútik", icon: comfortLadies, detail: "Aperol, drinky podľa vlastnej chuti a krásna výzdoba" },
-            { time: "od 19:00", label: "Šípky", detail: "turnaj pre odvážnych aj náhodných strelcov" },
-            { time: "od 19:00", label: "Fotokútik", detail: "rekvizity a fotky na pamiatku" },
+            { time: "od 19:00", label: "Šípky", icon: comfortDarts, detail: "turnaj pre odvážnych aj náhodných strelcov" },
+            { time: "od 19:00", label: "Fotokútik", icon: comfortPhoto, detail: "rekvizity a fotky na pamiatku" },
             { time: "od 19:00", label: "Svadobné kasíno", icon: comfortCasino, detail: "ruleta a blackjack o žetóny, hrá sa (možno) len pre radosť", wide: true },
         ] as { time: string; label: string; icon?: string; detail: string; wide?: boolean }[],
     },
@@ -91,7 +96,7 @@ export const content = {
             { label: "Maskoti", icon: kidsMascots, detail: "rozprávkové postavičky na fotky aj objatie" },
             { label: "Skákací hrad", icon: kidsCastle, detail: "pre malých aj trochu väčších" },
             { label: "Maľovanie na tvár", icon: kidsFacepaint, detail: "motýle, tigre aj superhrdinovia" },
-            { label: "Letné kino", detail: "rozprávky pod holým nebom", wide: true },
+            { label: "Letné kino", icon: kidsCinema, detail: "rozprávky pod holým nebom", wide: true },
         ] as { label: string; icon?: string; detail: string; wide?: boolean }[],
         question: "Prídete s deťmi?",
         why: "Vek potrebujeme kvôli animátorom a detskému menu. Mená detí netreba.",
