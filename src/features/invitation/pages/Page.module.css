@@ -392,6 +392,28 @@
     filter: brightness(0); /* the white icons, in the text colour */
 }
 
+/* Getting there: parking and the buses. */
+.travel {
+    max-width: 300px;
+    margin-top: 44px;
+}
+
+.travel h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--accent);
+}
+
+.travel p {
+    margin-top: 12px;
+}
+
+.travel strong {
+    font-weight: 400;
+    color: var(--accent);
+}
+
 .dressCode {
     max-width: 294px;
     margin-top: 50px;

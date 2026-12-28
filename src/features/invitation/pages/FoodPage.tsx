@@ -16,7 +16,7 @@ export default function FoodPage({ onNext }: { onNext: () => void }) {
             <ul className={styles.menu}>
                 {food.menu.map(({ label, detail, icon, wide }) => (
                     <li key={label} className={wide ? styles.wide : undefined}>
-                        <img src={icon} alt="" />
+                        {icon && <img src={icon} alt="" />}
                         {label}
                         {detail && <small>{detail}</small>}
                     </li>

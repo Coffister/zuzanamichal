@@ -390,11 +390,48 @@ function Faces({ n, front, back }: { n: number; front?: ReactNode; back?: ReactN
                     <img className={styles.rings} src={rings} alt="" />
                     <img className={styles.letters} src={letters} alt="" />
                 </span>
-                {front && <div className={styles.content}>{front}</div>}
+                {front && <Content>{front}</Content>}
             </section>
             <div className={styles.back} aria-hidden={!back || undefined}>
                 {back}
             </div>
+        </>
+    );
+}
+
+// A page's scrolling content, with a "scroll down" hint at the bottom of the
+// card while there is more below (it watches scrolling and the content's size,
+// which changes as answers open new questions).
+function Content({ children }: { children: ReactNode }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [more, setMore] = useState(false);
+    useEffect(() => {
+        const el = ref.current!;
+        const check = () => setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 40);
+        const ro = new ResizeObserver(check);
+        ro.observe(el);
+        ro.observe(el.firstElementChild!);
+        el.addEventListener("scroll", check, { passive: true });
+        return () => (ro.disconnect(), el.removeEventListener("scroll", check));
+    }, []);
+    return (
+        <>
+            <div ref={ref} className={styles.content}>
+                {children}
+            </div>
+            <button
+                type="button"
+                className={styles.more}
+                data-shown={more || undefined}
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={() => ref.current!.scrollBy({ top: ref.current!.clientHeight * 0.7, behavior: "smooth" })}
+            >
+                Posuňte nižšie
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                    <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+            </button>
         </>
     );
 }

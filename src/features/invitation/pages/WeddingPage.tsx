@@ -45,6 +45,23 @@ export default function WeddingPage({ onNext }: { onNext: () => void }) {
                 </a>
             </section>
 
+            <section className={styles.travel}>
+                <h3>{wedding.travel.title}</h3>
+                <p>{wedding.travel.parking}</p>
+                <p>
+                    {wedding.travel.busIntro}
+                    <br />
+                    <strong>{wedding.travel.bus}</strong>
+                    <br />
+                    {wedding.travel.stop}
+                </p>
+                <p>{wedding.travel.driver}</p>
+                <a className={styles.action} href={wedding.travel.stopMapUrl} target="_blank" rel="noreferrer">
+                    <img src={mapIcon} alt="" />
+                    Autobusy na mape
+                </a>
+            </section>
+
             <p className={styles.dressCode}>{wedding.dressCode}</p>
             <img className={styles.dressImg} src={dresscode} alt="Oblek a šaty" />
 

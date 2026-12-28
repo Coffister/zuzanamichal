@@ -37,19 +37,31 @@ export const content = {
         day: "v sobotu, 24.7.2027",
         time: "od 16:00",
         venueIntro: "v krásnych vinárskych priestoroch",
+        // Getting there: few parking places, buses for everyone else.
+        travel: {
+            title: "Ako sa k nám dostanete",
+            parking: "Pre veľký počet áut nie je možné parkovať všetkým. Parkovanie je zabezpečené pre hostí, ktorí prichádzajú z ďaleka a zo zahraničia.",
+            busIntro: "Pre ostatných budú pripravené 2 autobusy",
+            bus: "s odchodom o 15:00",
+            stop: "z parkoviska pri Bille, Nádražný rad, Levice",
+            driver: "K dispozícii bude aj šofér.",
+            stopMapUrl: "https://www.google.com/maps/search/?api=1&query=Billa+N%C3%A1dra%C5%BEn%C3%BD+rad+Levice",
+        },
         dressCode: "Nejdeme sa hrať na formality a tento deň si chceme užiť, preto sa oblečte pohodlne, športovo-elegantne.",
     },
     food: {
         title: "Občerstvenie",
         intro: "Kuchári budú všetko pripravovať a servírovať priamo pred vami. Tešiť sa môžete na:",
-        // wide: spans both columns (the highlight)
+        // wide: spans both columns (the highlight). No icon yet: shown without one.
         menu: [
-            { label: "Rôzne druhy cestovín", icon: foodPasta },
+            { label: "Cestoviny", icon: foodPasta, detail: "4 druhy cestovín a 4 druhy omáčok" },
             { label: "Tradičná kuchyňa", icon: foodTraditional, detail: "rezne, steaky, mäso, zemiaky, ryža a grilovaná zelenina" },
             { label: "Streetfood", icon: foodStreet, detail: "mini burgery, hranolky, wrapy a hotdogy" },
             { label: "Šaláty", icon: foodSalad, detail: "rôzne šaláty aj pre tých najnáročnejších gurmánov" },
+            { label: "Barman", detail: "miešané drinky celý večer" },
+            { label: "Candy bar", detail: "sladkosti pre veľkých aj malých" },
             { label: "Vlastná pizza", icon: foodPizza, detail: "upečte si ju sami v peci na drevo", wide: true },
-        ] as { label: string; icon: string; detail?: string; wide?: boolean }[],
+        ] as { label: string; icon?: string; detail?: string; wide?: boolean }[],
     },
     diet: {
         title: "Stravovanie",
@@ -60,13 +72,15 @@ export const content = {
     // PLACEHOLDER: activities, times and texts are a draft until the couple confirms them.
     comfort: {
         title: "Pohoda",
-        intro: "Okrem tanca sme pre vás pripravili pár kútikov na zábavu aj oddych.",
+        intro: "Okrem tanca sme pre vás pripravili miesta na oddych aj spoločenskú zábavu.",
         // Same layout as the food menu; wide: spans both columns.
         activities: [
             { time: "od 19:00", label: "Pánsky kútik", icon: comfortGents, detail: "ochutnávka whisky a rumu, cigary na terase" },
-            { time: "od 19:00", label: "Dámsky kútik", icon: comfortLadies, detail: "prosecco, glitter bar a rýchla oprava účesu či líčenia" },
-            { time: "od 19:00", label: "Svadobné kasíno", icon: comfortCasino, detail: "ruleta a blackjack o žetóny, hrá sa len pre radosť", wide: true },
-        ] as { time: string; label: string; icon: string; detail: string; wide?: boolean }[],
+            { time: "od 19:00", label: "Dámsky kútik", icon: comfortLadies, detail: "Aperol, drinky podľa vlastnej chuti a krásna výzdoba" },
+            { time: "od 19:00", label: "Šípky", detail: "turnaj pre odvážnych aj náhodných strelcov" },
+            { time: "od 19:00", label: "Fotokútik", detail: "rekvizity a fotky na pamiatku" },
+            { time: "od 19:00", label: "Svadobné kasíno", icon: comfortCasino, detail: "ruleta a blackjack o žetóny, hrá sa (možno) len pre radosť", wide: true },
+        ] as { time: string; label: string; icon?: string; detail: string; wide?: boolean }[],
     },
     // PLACEHOLDER: the kids' programme is a draft until the couple confirms it.
     kids: {
@@ -77,7 +91,8 @@ export const content = {
             { label: "Maskoti", icon: kidsMascots, detail: "rozprávkové postavičky na fotky aj objatie" },
             { label: "Skákací hrad", icon: kidsCastle, detail: "pre malých aj trochu väčších" },
             { label: "Maľovanie na tvár", icon: kidsFacepaint, detail: "motýle, tigre aj superhrdinovia" },
-        ] as { label: string; icon: string; detail: string }[],
+            { label: "Letné kino", detail: "rozprávky pod holým nebom", wide: true },
+        ] as { label: string; icon?: string; detail: string; wide?: boolean }[],
         question: "Prídete s deťmi?",
         why: "Vek potrebujeme kvôli animátorom a detskému menu. Mená detí netreba.",
     },
