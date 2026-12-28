@@ -8,6 +8,13 @@
     initial-value: 0;
 }
 
+/* The turned-over back growing from card size to full page size, 0 to 1. */
+@property --g {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
 /* Turn-over of the folded invitation after signing, 0 = front, 1 = back. */
 @property --f {
     syntax: "<number>";
@@ -32,7 +39,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transition: --p calc(2200ms * var(--t)) var(--ease), --f calc(1400ms * var(--t)) var(--ease);
+    transition: --p calc(2200ms * var(--t)) var(--ease), --f calc(1400ms * var(--t)) var(--ease), --g calc(800ms * var(--t)) var(--ease);
 }
 
 .page[data-open] {
@@ -42,7 +49,37 @@
 /* Signed: it folds shut (--p to 0), and only then turns over. */
 .page[data-finale] {
     --f: 1;
-    transition: --p calc(2200ms * var(--t)) var(--ease), --f calc(1400ms * var(--t)) var(--ease) calc(2100ms * var(--t));
+    transition: --p calc(2200ms * var(--t)) var(--ease), --f calc(1400ms * var(--t)) var(--ease) calc(2100ms * var(--t)), --g calc(800ms * var(--t)) var(--ease);
+}
+
+/* Turned over: drop the 3D turn for a flat back of the same look (the front and
+   cover hidden), then grow it to the open page's size and place, where page 1
+   sits; the logo shrinks to its open size alongside. */
+.page[data-turned] {
+    --g: 1;
+}
+
+.page[data-turned] .strip > .panel {
+    transform: translate(calc(-1 * var(--w)), calc(var(--ty, 0px) * (1 - var(--g))))
+        scale(calc(var(--k, 0.8) + (1 - var(--k, 0.8)) * var(--g))) rotate(calc(-3deg * (1 - var(--g))));
+}
+
+.page[data-turned] .panel {
+    transform-style: flat;
+}
+
+.page[data-turned] .strip > .panel > .front,
+.page[data-turned] .cover {
+    visibility: hidden;
+}
+
+.page[data-turned] .strip > .panel > .back {
+    transform: none;
+    backface-visibility: visible;
+}
+
+.page[data-turned] .heading {
+    --c: var(--g);
 }
 
 /* Pages folded behind page 2 would come to the front when it turns over. */

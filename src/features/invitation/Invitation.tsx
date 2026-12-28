@@ -60,6 +60,14 @@ function InvitationView({ initial }: { initial: Rsvp | null }) {
     const [dragging, setDragging] = useState(false); // a finger holds the opening (--p inline)
     // Answer signed: the invitation folds shut and turns over to its back (RearPage).
     const [finale, setFinale] = useState(initial !== null);
+    // Once turned over, the back lies flat and grows to full page size: crisp text
+    // (a scaled, 3D-turned layer blurs) and readable. A timer, not transitionend,
+    // so it also happens with reduced motion.
+    const [turned, setTurned] = useState(initial !== null);
+    const reopen = () => {
+        setTurned(false); // shrink back onto the card first, then turn it over
+        setTimeout(() => (setFinale(false), setRound((n) => n + 1)), 800);
+    };
     // Bumped on reopening, so the last page mounts fresh (unsigned) for a new answer.
     const [round, setRound] = useState(0);
     // The page is laid out for the open state. The closed card is the same panel
@@ -253,6 +261,7 @@ function InvitationView({ initial }: { initial: Rsvp | null }) {
                 setReady(false);
                 setOpen(false);
                 setFinale(true);
+                setTimeout(() => setTurned(true), 3600); // fold 2.2 s, then the 1.4 s turn
             };
             requestAnimationFrame(close);
         }, 1900);
@@ -284,6 +293,7 @@ function InvitationView({ initial }: { initial: Rsvp | null }) {
             data-ready={ready || undefined}
             data-dragging={dragging || undefined}
             data-finale={finale || undefined}
+            data-turned={turned || undefined}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
@@ -307,7 +317,7 @@ function InvitationView({ initial }: { initial: Rsvp | null }) {
                     <Panel i={1} pages={pages} rear={
                             // inert until shown; data-seen lets its lines haze in as it turns over (--lag)
                             <div className={`${styles.content} ${styles.rear}`} data-seen={finale || undefined} inert={!finale}>
-                                <RearPage attending={rsvp.attending === true} onReopen={() => (setFinale(false), setRound((n) => n + 1))} />
+                                <RearPage attending={rsvp.attending === true} onReopen={reopen} />
                             </div>
                         }
                     />
