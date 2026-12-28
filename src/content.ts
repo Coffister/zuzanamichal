@@ -108,6 +108,12 @@ export const content = {
         confirm: "Potvrdiť a podpísať",
         unanswered: "Najprv nám povedzte, či prídete.",
     },
+    // Page 4, when the typed name already has an answer.
+    duplicate: {
+        title: "Vašu odpoveď už máme",
+        text: "Pre toto meno nám už odpoveď prišla, takže nemusíte nič vypĺňať znova. Ak ju chcete zmeniť, otvorte pozvánku na zariadení, kde ste odpovedali, alebo cez odkaz, ktorý ste si skopírovali.",
+        notMe: "Nie som to ja, pokračovať",
+    },
     // Back of the closed invitation, shown once the answer is sent.
     sendFailed: "Odpoveď sa nepodarilo odoslať. Skontrolujte pripojenie a skúste to znova.",
     rear: {

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import check from "@/assets/check.svg";
+import { content } from "@/content";
+import { nameAnswered } from "@/features/rsvp/api";
 import { newGuest, type Rsvp } from "@/features/rsvp/types";
 import Collapse from "./Collapse";
 import NextButton from "./NextButton";
@@ -37,7 +39,19 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
         const t = setTimeout(() => setNameSettled(true), NAME_PAUSE_MS);
         return () => clearTimeout(t);
     }, [me.name, nameDone]);
-    const askAttending = nameDone && nameSettled;
+    // A name someone already answered for stops here (unless it's a namesake).
+    // A failed check lets the guest through: better a duplicate than a stuck guest.
+    const [taken, setTaken] = useState<string | null>(null);
+    const [notMe, setNotMe] = useState<string | null>(null);
+    const typed = me.name.trim();
+    useEffect(() => {
+        if (!nameDone || !nameSettled) return;
+        let live = true;
+        nameAnswered(typed).then((yes) => live && setTaken(yes ? typed : null), () => live && setTaken(null));
+        return () => void (live = false);
+    }, [typed, nameDone, nameSettled]);
+    const duplicate = nameSettled && taken === typed && notMe !== typed;
+    const askAttending = nameDone && nameSettled && !duplicate;
 
     const coming = askAttending && rsvp.attending === true;
     const companionsDone = withCompanion === false || (withCompanion === true && (companions.length > 0 || !!draft.trim()));
@@ -96,6 +110,16 @@ export default function AttendancePage({ rsvp, setRsvp, onNext, onDecline }: Pro
                         onBlur={() => setNameSettled(nameDone)}
                     />
                 </div>
+
+                <Collapse open={duplicate}>
+                    <div className={styles.duplicate} role="status">
+                        <p className={styles.duplicateTitle}>{content.duplicate.title}</p>
+                        <p>{content.duplicate.text}</p>
+                        <button type="button" className={styles.linkButton} onClick={() => setNotMe(typed)}>
+                            {content.duplicate.notMe}
+                        </button>
+                    </div>
+                </Collapse>
 
                 <Collapse open={askAttending}>
                     <fieldset className={styles.field}>

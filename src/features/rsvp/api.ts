@@ -28,6 +28,9 @@ export function rsvpToken(): string | null {
 
 export const editLink = (token: string) => `${location.origin}/?r=${token}`;
 
+// Did someone already answer for this name? (Our own answer doesn't count.)
+export const nameAnswered = (name: string) => rpc<boolean>("name_answered", { name, token: rsvpToken() });
+
 export const loadRsvp = (token: string) => rpc<Rsvp | null>("get_rsvp", { token });
 
 // First send inserts and remembers the token; later sends update that row.
